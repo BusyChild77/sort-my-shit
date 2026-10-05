@@ -5,10 +5,12 @@ class FileInfo:
         file_name: str,
         size: int,
         partial_contents: str,
-        contents: str = None
+        contents: str = None,
+        last_accessed: float = None,
     ):
         self.full_path = full_path
         self.file_name = file_name
         self.size = size
         self.partial_contents = partial_contents
         self.contents = contents
+        self.last_accessed = last_accessed

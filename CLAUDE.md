@@ -76,7 +76,7 @@ always applies; **read the recipe for the area you are about to touch** before c
 
 | Read this | Before |
 | --- | --- |
-| [domain-layer.md](.claude/recipes/domain-layer.md) | touching `src/domain/` — sorting, duplicate detection, removal, cancelling, progress reporting, and why a folder that did not answer is never an empty one |
+| [domain-layer.md](.claude/recipes/domain-layer.md) | touching `src/domain/` — sorting, duplicate detection, removal, old files, cancelling, progress reporting, and why a folder that did not answer is never an empty one |
 | [application-layer.md](.claude/recipes/application-layer.md) | touching `src/application/` — views, components, the worker every action runs in, paging, theming, the side bar and the window chrome |
 | [infrastructure-layer.md](.claude/recipes/infrastructure-layer.md) | touching `src/infrastructure/` — what each repository is allowed to do, and `RunDirectory` |
 | [testing.md](.claude/recipes/testing.md) | writing or changing a test — the coverage that is not negotiable, the naming, and `tests/bootstrap.py` |

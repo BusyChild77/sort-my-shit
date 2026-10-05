@@ -44,14 +44,14 @@ which only holds the options changing *how* an action behaves. `render_folders` 
 current value and saves on change: a list valued setting becomes an editable list, a
 single folder a field with a browse button.
 
-It also draws the two `SMSSeparator` rules, above and below itself. That is why the four
+It also draws the two `SMSSeparator` rules, above and below itself. That is why the folder
 action screens are split into three blocks and Settings, Appearance and Console are not:
 a screen with no folder to pick is one block and asks for no rule. Adding a rule
 elsewhere means gridding an `SMSSeparator` into its own row, never packing one into an
 existing one.
 
-Two screens may share one setting — Sort files and Remove empty folders both use
-`source_folders`, Remove duplicates and Remove empty files both use
+Screens may share one setting — Sort files and Remove empty folders both use
+`source_folders`, Remove duplicates, Remove empty files and Check old files all use
 `remove_duplicates_folders`. `SMSRenderer` therefore calls `refresh()` when a view becomes visible,
 which rebuilds its folder area from the saved settings. A view that caches a folder value
 anywhere else will go stale.
@@ -76,7 +76,7 @@ Console does — has no pager, which is right: it has no list of results to page
 
 **An action never runs in the button's own callback.** Its folders may be a network share
 or a cloud drive, and Tk is single threaded: the window would stop painting for as long as
-the walk takes, with no way out of it. The four action screens take a `TaskRunner` and go
+the walk takes, with no way out of it. Every action screen takes a `TaskRunner` and go
 through `run_in_background`, which disables the toolbar, leaves Cancel enabled, and hands
 the result back on the Tk thread.
 

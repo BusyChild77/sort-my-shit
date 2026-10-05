@@ -18,6 +18,7 @@ from tests.domain.service.CompareBinaryTest import BinaryComparatorTest
 from tests.domain.service.CompareFileNameTest import FileNameComparatorTest
 from tests.domain.service.CheckFolderTest import CheckFolderTest
 from tests.domain.service.ListDuplicateTest import ListDuplicateTest
+from tests.domain.service.ListOldFilesTest import ListOldFilesTest
 from tests.domain.service.PlanSortTest import PlanSortTest
 from tests.domain.service.RemoveDuplicateTest import RemoveDuplicateTest
 from tests.domain.service.RemoveEmptyFileTest import RemoveEmptyFileTest
@@ -48,6 +49,7 @@ test_cases = [
     FileNameComparatorTest,
     CheckFolderTest,
     ListDuplicateTest,
+    ListOldFilesTest,
     PlanSortTest,
     RemoveDuplicateTest,
     RemoveEmptyFileTest,

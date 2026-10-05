@@ -1,3 +1,4 @@
+from os import utime
 from pathlib import Path
 from shutil import rmtree
 from unittest import TestCase
@@ -44,6 +45,36 @@ class FileInfoRepositoryTest(TestCase):
         self.assertEqual([file.file_name for file in files], ["report.pdf"])
         self.assertEqual(files[0].size, len("TEST_FILE_CONTENT"))
         self.assertEqual(files[0].partial_contents, b"TEST_FILE_CONTENT")
+
+    def test_given_a_file_when_fetching_it_without_reading_then_it_carries_its_size_and_access_time(self):
+        self.__create_file("report.pdf", "TEST_FILE_CONTENT")
+        utime(self.root_folder + "/report.pdf", (1000000000, 1000000000))
+
+        files = self.file_info_repository.fetch_all_without_reading(self.root_folder)
+
+        self.assertEqual([file.file_name for file in files], ["report.pdf"])
+        self.assertEqual(files[0].size, len("TEST_FILE_CONTENT"))
+        self.assertEqual(files[0].last_accessed, 1000000000)
+        self.assertIsNone(files[0].partial_contents)
+
+    def test_given_a_file_when_fetching_it_without_reading_then_it_is_never_opened(self):
+        """Opening a file is what stamps its access time with now: a scan for old
+        files that opened them would find none on its second run."""
+        self.__create_file("report.pdf", "TEST_FILE_CONTENT")
+
+        with patch("builtins.open") as opened:
+            self.file_info_repository.fetch_all_without_reading(self.root_folder)
+
+        opened.assert_not_called()
+
+    def test_given_a_symlink_when_fetching_without_reading_then_it_is_skipped_and_logged(self):
+        self.__create_file("report.pdf", "TEST_FILE_CONTENT")
+        Path(self.root_folder, "link.pdf").symlink_to(Path(self.root_folder, "report.pdf"))
+
+        files = self.file_info_repository.fetch_all_without_reading(self.root_folder)
+
+        self.assertEqual([file.file_name for file in files], ["report.pdf"])
+        self.event_manager_mock.trigger.assert_any_call("output", "Skipping symlink " + self.root_folder + "/link.pdf")
 
     def test_given_a_file_that_cannot_be_read_when_fetching_a_folder_then_the_others_are_still_returned(self):
         """A share that drops mid scan costs the files it took with it, and nothing

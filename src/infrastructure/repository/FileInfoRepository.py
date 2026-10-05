@@ -1,4 +1,4 @@
-from os import path as os_path, walk as os_walk, remove as os_remove
+from os import path as os_path, walk as os_walk, remove as os_remove, stat as os_stat
 from glob import glob
 from hashlib import blake2b
 
@@ -26,17 +26,38 @@ class FileInfoRepository(FileInfoRepositoryInterface):
         skip_empty_files: bool = True,
         skip_large_files: bool = True,
     ) -> list[FileInfo]:
-        all_file_full_paths = [
-            y for x in os_walk(folder_path) for y in glob(os_path.join(x[0], "*.*"))
-        ]
-
         all_files = []
 
-        for file_full_path in all_file_full_paths:
+        for file_full_path in self.__list_file_paths(folder_path):
             file_info = self.__fetch_from_folder(file_full_path, skip_empty_files, skip_large_files)
 
             if file_info is not None:
                 all_files.append(file_info)
+
+        return all_files
+
+    def fetch_all_without_reading(self, folder_path: str) -> list[FileInfo]:
+        """Size and access time only, with no partial contents. Opening a file stamps
+        its access time with now, see .claude/recipes/infrastructure-layer.md:55."""
+        all_files = []
+
+        for file_full_path in self.__list_file_paths(folder_path):
+            if not self.__is_regular_file(file_full_path):
+                continue
+
+            try:
+                stat = os_stat(file_full_path)
+            except OSError as failure:
+                self.event_manager.trigger("output", f"Skipping unreadable file {file_full_path}: {failure}")
+                continue
+
+            all_files.append(FileInfo(
+                full_path=file_full_path,
+                file_name=os_path.basename(file_full_path),
+                size=stat.st_size,
+                partial_contents=None,
+                last_accessed=stat.st_atime,
+            ))
 
         return all_files
 
@@ -83,11 +104,7 @@ class FileInfoRepository(FileInfoRepositoryInterface):
         is indistinguishable from an empty one once it is in the list. A share that goes
         down mid scan therefore costs the files it took with it, and nothing else.
         """
-        if os_path.islink(file_full_path):
-            self.event_manager.trigger("output", "Skipping symlink " + file_full_path)
-            return None
-
-        if not os_path.isfile(file_full_path):
+        if not self.__is_regular_file(file_full_path):
             return None
 
         try:
@@ -113,6 +130,17 @@ class FileInfoRepository(FileInfoRepositoryInterface):
             size=size,
             partial_contents=file_partial_contents,
         )
+
+    @staticmethod
+    def __list_file_paths(folder_path: str) -> list[str]:
+        return [y for x in os_walk(folder_path) for y in glob(os_path.join(x[0], "*.*"))]
+
+    def __is_regular_file(self, file_full_path: str) -> bool:
+        if os_path.islink(file_full_path):
+            self.event_manager.trigger("output", "Skipping symlink " + file_full_path)
+            return False
+
+        return os_path.isfile(file_full_path)
 
     def __is_skipped_as_large(self, size: int, skip_large_files: bool) -> bool:
         return (

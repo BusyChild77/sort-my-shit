@@ -32,6 +32,11 @@ class SettingsRepositoryTest(TestCase):
 
         self.assertFalse(self.settings_repository.fetch_one("preserve_folder_tree"))
 
+    def test_given_older_settings_without_an_old_file_age_when_fetching_settings_then_365_days_is_used(self):
+        self.__given_settings({"destination_folder": "/destination"})
+
+        self.assertEqual(self.settings_repository.fetch_one("old_file_age_days"), 365)
+
     def test_given_settings_from_before_the_updater_when_fetching_settings_then_the_startup_check_is_on(self):
         """Upgrading from a version with no updater must switch the check on, or the
         user who upgraded once would never be told about a release again."""

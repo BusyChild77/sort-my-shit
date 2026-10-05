@@ -105,3 +105,18 @@ holding them are not empty.
 
 Services report through `event_manager.trigger("status", …)` for the one line state, and
 `("output", …)` for the console log. Never print, never raise a dialog from here.
+
+## Old files
+
+`ListOldFiles` lists what has not been opened for `old_file_age_days`, from the access
+time the filesystem records. **It never opens a file**: under Linux's default `relatime`,
+reading a file whose access time is more than a day old stamps it with now, so a scan
+that read the first bytes, as every other scan does, would report the right files once
+and none of them the next time. It asks `FileInfoRepository.fetch_all_without_reading`
+instead, which stats and nothing else.
+
+The access time is only as good as the filesystem keeping it. A volume mounted `noatime`
+or an NTFS volume with last access updates switched off never moves it, and every file
+there reads as old: the screen says so rather than pretending otherwise. Running a
+duplicate or empty file analysis over the same folders reads every file, and counts as a
+use. Listing is all the screen does — nothing here deletes.

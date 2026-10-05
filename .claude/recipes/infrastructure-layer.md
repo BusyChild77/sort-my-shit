@@ -51,3 +51,11 @@ writes its own files in — and `Main.py` hands the answer to `SettingsRepositor
 The packaged forms are what make it non trivial: an AppImage mount is read only, a macOS
 .app buries its binary, and a system wide install is not writable. Package the app a new
 way, and this is the class to extend, with a case in `RunDirectoryTest`.
+
+## Reading without opening
+
+`FileInfoRepository.fetch_all_without_reading` hands back the size and access time of
+each file and leaves `partial_contents` at `None`. It exists for one reason: opening a
+file is a use of it, and the filesystem stamps its access time accordingly. Anything that
+asks *when a file was last used* must go through it, and never through
+`fetch_all_from_folder` or `fetch_one`, which read.

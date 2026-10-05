@@ -59,6 +59,7 @@ class Settings:
         "ask_before_removing_duplicates": True,
         "ask_before_removing_empty_folders": True,
         "binary_comparison_large_files_threshold": 5000000,
+        "old_file_age_days": 365,
     }
 
     renamed_user_settings = {

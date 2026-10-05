@@ -1,6 +1,6 @@
 # Folders that are not local
 
-All four actions work on whatever the operating system presents as a path, so a folder is
+Every folder action works on whatever the operating system presents as a path, so a folder is
 supported exactly as far as it is mounted: a cloud drive's sync folder (pCloud, Google
 Drive, Dropbox, rclone), a mounted share or a mapped drive letter, `/mnt/c` under WSL, a
 VirtualBox or VMware share. There is no protocol code and no cloud API anywhere — adding

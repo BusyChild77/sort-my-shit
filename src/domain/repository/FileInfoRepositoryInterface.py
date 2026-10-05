@@ -5,7 +5,16 @@ from src.domain.entity.FileInfo import FileInfo
 
 class FileInfoRepositoryInterface(ABC):
     @abstractmethod
-    def fetch_all_from_folder(self, folder_path: str) -> list[FileInfo]:
+    def fetch_all_from_folder(
+        self,
+        folder_path: str,
+        skip_empty_files: bool = True,
+        skip_large_files: bool = True,
+    ) -> list[FileInfo]:
+        pass
+
+    @abstractmethod
+    def fetch_all_without_reading(self, folder_path: str) -> list[FileInfo]:
         pass
 
     @abstractmethod

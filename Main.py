@@ -9,6 +9,7 @@ from src.application.service.ThemeProvider import ThemeProvider
 from src.application.service.UpdatePrompt import UpdatePrompt
 from src.application.view.AppearanceView import AppearanceView
 from src.application.view.ConsoleView import ConsoleView
+from src.application.view.OldFilesView import OldFilesView
 from src.application.view.RemoveDuplicatesView import RemoveDuplicatesView
 from src.application.view.RemoveEmptyFilesView import RemoveEmptyFilesView
 from src.application.view.RemoveEmptyFoldersView import RemoveEmptyFoldersView
@@ -19,6 +20,7 @@ from src.domain.service.compare.CompareBinary import CompareBinary
 from src.domain.service.compare.CompareFileName import CompareFileName
 from src.domain.service.folder.CheckFolder import CheckFolder
 from src.domain.service.list.ListDuplicate import ListDuplicate
+from src.domain.service.list.ListOldFiles import ListOldFiles
 from src.domain.service.remove.RemoveDuplicate import RemoveDuplicate
 from src.domain.service.remove.RemoveEmptyFile import RemoveEmptyFile
 from src.domain.service.remove.RemoveEmptyFolder import RemoveEmptyFolder
@@ -64,6 +66,7 @@ class SortMyShit:
         PlanSort,
         SortFile,
         ListDuplicate,
+        ListOldFiles,
         RemoveEmptyFolder,
         RemoveEmptyFile,
         RemoveDuplicate,
@@ -89,6 +92,7 @@ class SortMyShit:
         "remove_duplicates": RemoveDuplicatesView,
         "remove_empty_files": RemoveEmptyFilesView,
         "remove_empty_folders": RemoveEmptyFoldersView,
+        "old_files": OldFilesView,
         "console": ConsoleView,
         "settings": SettingsView,
         "appearance": AppearanceView,

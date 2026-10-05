@@ -1,7 +1,8 @@
-from tkinter import BooleanVar
+from tkinter import BooleanVar, StringVar
 
 from src.application.component.SMSButton import SMSButton
 from src.application.component.SMSCheckButton import SMSCheckButton
+from src.application.component.SMSEntry import SMSEntry
 from src.application.component.SMSLabel import SMSLabel
 from src.application.component.SMSLink import SMSLink
 from src.application.component.SMSSection import SMSSection
@@ -50,6 +51,7 @@ class SettingsView(SMSView):
         self.render_sections([
             self.__create_sorting_section,
             self.__create_duplicates_section,
+            self.__create_old_files_section,
             self.__create_general_section,
             self.__create_updates_section,
             self.__create_support_section,
@@ -111,6 +113,47 @@ class SettingsView(SMSView):
         ).grid(row=0, column=0, sticky="w")
 
         return section
+
+    def __create_old_files_section(self, container) -> SMSSection:
+        section = SMSSection(container, self.theme, "Check old files")
+
+        SMSLabel(
+            container=section.get_body(),
+            text="Days without access before listing",
+            bg=self.theme.background,
+            fg=self.theme.text,
+        ).grid(row=0, column=0, sticky="w", pady=(0, 4))
+
+        days = StringVar(self, value=str(self.settings_repository.fetch_one("old_file_age_days")))
+        entry = SMSEntry(
+            container=section.get_body(),
+            theme=self.theme,
+            string_var=days,
+            width=8,
+            on_submit=lambda: self.__save_old_file_age_days(days),
+        )
+        entry.entry.configure(
+            validate="key",
+            validatecommand=(entry.entry.register(self.__is_day_value), "%P"),
+        )
+        entry.entry.bind("<FocusOut>", lambda event: self.__save_old_file_age_days(days))
+        entry.grid(row=1, column=0, sticky="w")
+
+        return section
+
+    def __save_old_file_age_days(self, days: StringVar):
+        value = days.get()
+        if not value:
+            days.set(str(self.settings_repository.fetch_one("old_file_age_days")))
+            return
+
+        days_value = int(value)
+        if days_value != self.settings_repository.fetch_one("old_file_age_days"):
+            self.settings_repository.save_one("old_file_age_days", days_value)
+
+    @staticmethod
+    def __is_day_value(value: str) -> bool:
+        return not value or (value.isascii() and value.isdigit())
 
     def __create_updates_section(self, container) -> SMSSection:
         section = SMSSection(container, self.theme, "Updates")
