@@ -1,0 +1,59 @@
+# Installed software
+
+**Software nothing can date is left out and counted, never listed as unused.** Not knowing
+when something was last used is not the same as it never being used, and the screen is
+read as a list of things to uninstall: putting an undated package on it invites removing
+software that runs every day. `ListUnusedSoftware` therefore reports how many it could
+not date on the status line, the same way a folder that did not answer is reported
+rather than counted as clean.
+
+## Layers
+
+`ListUnusedSoftware` decides (the cutoff from `unused_software_age_days`, the order, the
+counts) and asks `InstalledSoftwareRepositoryInterface` two questions: what is installed,
+and when one piece of it was last used. It checks cancellation between two of them, since
+dating a package is a walk over its files.
+
+`InstalledSoftwareRepository` asks every catalog in `src/infrastructure/software/` whose
+`is_available()` says yes, and hands each piece back to the catalog whose `SOURCE` listed
+it. A catalog that fails costs what it would have listed and goes out on `output`. The
+catalogs implement `SoftwareCatalogInterface`, which lives in infrastructure: the domain
+has no say in how a package manager is read.
+
+## Dating from access times
+
+`LastAccess` reads the access time of the files that are **run or loaded** — anything
+executable, and shared libraries — and ignores the rest. Running a program or loading a
+library stamps its access time; a manual page, an icon or a font is read by whatever
+indexes the disk and says nothing. A package with nothing that runs (fonts, documentation,
+pure Python modules, whose compiled files are not in the package list) cannot be dated.
+A symlink is followed: `gcc` ships its command as a link to the `gcc-13` binary, and runs
+whenever that does.
+
+Every error goes the safe way. Anything else that reads a binary — an upgrade unpacking
+it, a virus scan — makes it look used, never unused. A volume mounted `noatime` freezes
+access times, which would make everything look unused: that is the one wrong direction,
+and a known gap: no stat tells a frozen access time from an old one. `relatime`, the default,
+moves an access time at most once a day, well within a threshold counted in days.
+
+## Per platform
+
+- **Linux** — `DpkgCatalog` (one `.list` per package; `apt`'s `extended_states` marks
+  dependencies), `RpmCatalog` (one `rpm` query for every package and file; rpm records
+  no reason, so everything is a package), `PacmanCatalog` (`%REASON%` 1 is a dependency),
+  `FlatpakCatalog` (applications, and runtimes as dependencies). Snaps are not listed:
+  they run from read only squashfs images, which record no access time at all.
+- **macOS** — `MacApplicationCatalog` (Spotlight's `kMDItemLastUsedDate`, or the
+  access time of the bundle's executables when later), `HomebrewCatalog` (also on Linux;
+  `installed_on_request` in each receipt tells a dependency apart).
+- **Windows** — `WindowsApplicationCatalog` lists the Uninstall keys behind Apps &
+  features, leaving out components, updates and hotfixes, and dates an application from
+  its executables. `WindowsUserAssist` says when this user last started each one from
+  Explorer, and needs no administrator rights, unlike Prefetch. The access time of the
+  executables only counts when `NtfsDisableLastAccessUpdate` says Windows keeps it up to
+  date: when it does not, or the value cannot be read, it is the install date, frozen.
+  Store apps are not listed.
+
+`winreg` only exists on Windows, so both Windows classes import it guarded, and their
+tests swap it for `tests/infrastructure/software/FakeRegistry.py`. Each catalog keeps
+its paths in class constants, which a test points at its own folder under `tests/`.

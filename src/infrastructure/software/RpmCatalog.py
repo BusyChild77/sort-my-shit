@@ -1,0 +1,39 @@
+from shutil import which
+from subprocess import run
+
+from src.domain.entity.InstalledSoftware import InstalledSoftware
+from src.infrastructure.software.LastAccess import LastAccess
+from src.infrastructure.software.SoftwareCatalogInterface import SoftwareCatalogInterface
+
+
+class RpmCatalog(SoftwareCatalogInterface):
+    """Fedora, openSUSE and the other rpm based distributions. The database is not a
+    format to read by hand, so rpm is asked for every package and its files at once:
+    one call rather than one per package. rpm keeps no record of why a package is there,
+    so everything it lists is a package."""
+
+    SOURCE = "rpm"
+    QUERY = ["rpm", "--query", "--all", "--queryformat", "[%{NAME}\t%{FILENAMES}\n]"]
+    TIMEOUT = 300
+
+    def __init__(self, last_access: LastAccess):
+        self.last_access = last_access
+        self.files = {}
+
+    def is_available(self) -> bool:
+        return which("rpm") is not None
+
+    def fetch_all(self) -> list[InstalledSoftware]:
+        answer = run(self.QUERY, capture_output=True, text=True, timeout=self.TIMEOUT)
+        self.files = {}
+
+        for line in answer.stdout.splitlines():
+            name, _, path = line.partition("\t")
+
+            if path:
+                self.files.setdefault(name, []).append(path)
+
+        return [InstalledSoftware(name, InstalledSoftware.PACKAGE, self.SOURCE, name) for name in sorted(self.files)]
+
+    def fetch_last_used(self, software: InstalledSoftware) -> float | None:
+        return self.last_access.latest(self.files.get(software.location, []))

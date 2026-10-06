@@ -59,3 +59,10 @@ each file and leaves `partial_contents` at `None`. It exists for one reason: ope
 file is a use of it, and the filesystem stamps its access time accordingly. Anything that
 asks *when a file was last used* must go through it, and never through
 `fetch_all_from_folder` or `fetch_one`, which read.
+
+## Software catalogs
+
+`src/infrastructure/software/` is the other exception to "every class implements a domain
+interface": each catalog there implements `SoftwareCatalogInterface`, and only
+`InstalledSoftwareRepository`, which implements the domain's interface, talks to them.
+See [installed-software.md](installed-software.md).

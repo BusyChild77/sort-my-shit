@@ -45,9 +45,9 @@ current value and saves on change: a list valued setting becomes an editable lis
 single folder a field with a browse button.
 
 It also draws the two `SMSSeparator` rules, above and below itself. That is why the folder
-action screens are split into three blocks and Settings, Appearance and Console are not:
-a screen with no folder to pick is one block and asks for no rule. Adding a rule
-elsewhere means gridding an `SMSSeparator` into its own row, never packing one into an
+action screens are split into three blocks and Settings, Appearance, Console and Check
+unused software are not: a screen with no folder to pick is one block and asks for no
+rule. Adding a rule elsewhere means gridding an `SMSSeparator` into its own row, never packing one into an
 existing one.
 
 Screens may share one setting — Sort files and Remove empty folders both use

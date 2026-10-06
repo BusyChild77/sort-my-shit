@@ -34,6 +34,10 @@ Every push to `main` publishes a build, on the
 - **List the files nobody has opened in a while**, oldest first, from the access time the
   filesystem records. The number of days is set in Settings, and the files are never
   opened while they are checked, so checking does not count as using them.
+- **List the software you no longer use**: applications, packages and the dependencies
+  they pulled in, not used for a number of days you choose. dpkg, rpm, pacman, Flatpak and
+  Homebrew on Linux, applications and Homebrew on macOS, installed applications on Windows.
+  Software nothing on the system can date is left out rather than guessed at.
 - **Customisable interface**: four built-in themes, and a color picker for each interface
   color, applied live.
 - **Updates itself**: checks GitHub on startup and from a button in Settings, and installs
@@ -111,6 +115,7 @@ The **Settings** screen holds the options that change how an action behaves:
 | `binary_search` | Compare file contents rather than filenames |
 | `binary_search_large_files` | Include large files in the binary comparison |
 | `old_file_age_days` | How many days without being opened before **Check old files** lists a file (365) |
+| `unused_software_age_days` | How many days without being used before **Check unused software** lists an application or package (365) |
 | `log_output_in_file` | Write the console output to `log/log.txt` |
 | `check_for_updates_on_startup` | Look for a new release on launch and offer to install it |
 | `theme` | The five interface colors, edited from the **Appearance** screen |

@@ -52,6 +52,7 @@ class SettingsView(SMSView):
             self.__create_sorting_section,
             self.__create_duplicates_section,
             self.__create_old_files_section,
+            self.__create_unused_software_section,
             self.__create_general_section,
             self.__create_updates_section,
             self.__create_support_section,
@@ -116,40 +117,47 @@ class SettingsView(SMSView):
 
     def __create_old_files_section(self, container) -> SMSSection:
         section = SMSSection(container, self.theme, "Check old files")
+        self.__days_entry(section, "old_file_age_days", "Days without access before listing")
 
+        return section
+
+    def __create_unused_software_section(self, container) -> SMSSection:
+        section = SMSSection(container, self.theme, "Check unused software")
+        self.__days_entry(section, "unused_software_age_days", "Days without use before listing")
+
+        return section
+
+    def __days_entry(self, section: SMSSection, setting_name: str, label: str):
+        """Only digits can be typed, and a field left empty goes back to the saved value."""
         SMSLabel(
             container=section.get_body(),
-            text="Days without access before listing",
+            text=label,
             bg=self.theme.background,
             fg=self.theme.text,
         ).grid(row=0, column=0, sticky="w", pady=(0, 4))
 
-        days = StringVar(self, value=str(self.settings_repository.fetch_one("old_file_age_days")))
+        days = StringVar(self, value=str(self.settings_repository.fetch_one(setting_name)))
         entry = SMSEntry(
             container=section.get_body(),
             theme=self.theme,
             string_var=days,
             width=8,
-            on_submit=lambda: self.__save_old_file_age_days(days),
+            on_submit=lambda: self.__save_days(setting_name, days),
         )
         entry.entry.configure(
             validate="key",
             validatecommand=(entry.entry.register(self.__is_day_value), "%P"),
         )
-        entry.entry.bind("<FocusOut>", lambda event: self.__save_old_file_age_days(days))
+        entry.entry.bind("<FocusOut>", lambda event: self.__save_days(setting_name, days))
         entry.grid(row=1, column=0, sticky="w")
 
-        return section
-
-    def __save_old_file_age_days(self, days: StringVar):
-        value = days.get()
-        if not value:
-            days.set(str(self.settings_repository.fetch_one("old_file_age_days")))
+    def __save_days(self, setting_name: str, days: StringVar):
+        if not days.get():
+            days.set(str(self.settings_repository.fetch_one(setting_name)))
             return
 
-        days_value = int(value)
-        if days_value != self.settings_repository.fetch_one("old_file_age_days"):
-            self.settings_repository.save_one("old_file_age_days", days_value)
+        if int(days.get()) != self.settings_repository.fetch_one(setting_name):
+            self.settings_repository.save_one(setting_name, int(days.get()))
 
     @staticmethod
     def __is_day_value(value: str) -> bool:

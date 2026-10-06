@@ -24,7 +24,7 @@ nothing else.
 
 ```
 src/domain/          pure business logic, no tkinter, no os/shutil, no I/O
-  entity/            plain data holders (FileInfo, DuplicateMatch, SortOperation, Theme, Settings, Version, Release, FolderState)
+  entity/            plain data holders (FileInfo, InstalledSoftware, DuplicateMatch, SortOperation, Theme, Settings, Version, Release, FolderState)
   event/             EventManagerInterface
   task/              CancellationInterface
   repository/        interfaces the outer layers implement
@@ -32,6 +32,7 @@ src/domain/          pure business logic, no tkinter, no os/shutil, no I/O
 src/infrastructure/  the outside world: disk access, JSON settings, log file
   repository/        implementations of the domain repository interfaces
   logger/            LogFileLogger
+  software/          one catalog per package manager or applications folder, behind InstalledSoftwareRepository
   RunDirectory.py    where the app reads and writes its own files
 src/application/     everything tkinter
   assets/            the icon, in the three formats the platforms want
@@ -82,6 +83,7 @@ always applies; **read the recipe for the area you are about to touch** before c
 | [testing.md](.claude/recipes/testing.md) | writing or changing a test — the coverage that is not negotiable, the naming, and `tests/bootstrap.py` |
 | [settings.md](.claude/recipes/settings.md) | adding, renaming or reshaping a setting — migration is what keeps users from losing their configuration |
 | [non-local-folders.md](.claude/recipes/non-local-folders.md) | anything to do with cloud drives, network shares, mapped drives or WSL paths |
+| [installed-software.md](.claude/recipes/installed-software.md) | touching `ListUnusedSoftware` or `src/infrastructure/software/` — what each platform can date, and why software nothing can date is never listed as unused |
 | [updating.md](.claude/recipes/updating.md) | touching the updater — what each platform installs, and why macOS is never overwritten |
 | [icon-and-packaging.md](.claude/recipes/icon-and-packaging.md) | adding an asset read at runtime, or changing `SortMyShit.spec` / the release workflow — including what keeps Windows from flagging the `.exe`: version information and the compiled bootloader |
 | [desktop-identity.md](.claude/recipes/desktop-identity.md) | changing the window title, the class name, the `.desktop` file or the bundle names |

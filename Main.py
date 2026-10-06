@@ -15,12 +15,14 @@ from src.application.view.RemoveEmptyFilesView import RemoveEmptyFilesView
 from src.application.view.RemoveEmptyFoldersView import RemoveEmptyFoldersView
 from src.application.view.SettingsView import SettingsView
 from src.application.view.SortFilesView import SortFilesView
+from src.application.view.UnusedSoftwareView import UnusedSoftwareView
 
 from src.domain.service.compare.CompareBinary import CompareBinary
 from src.domain.service.compare.CompareFileName import CompareFileName
 from src.domain.service.folder.CheckFolder import CheckFolder
 from src.domain.service.list.ListDuplicate import ListDuplicate
 from src.domain.service.list.ListOldFiles import ListOldFiles
+from src.domain.service.list.ListUnusedSoftware import ListUnusedSoftware
 from src.domain.service.remove.RemoveDuplicate import RemoveDuplicate
 from src.domain.service.remove.RemoveEmptyFile import RemoveEmptyFile
 from src.domain.service.remove.RemoveEmptyFolder import RemoveEmptyFolder
@@ -35,6 +37,7 @@ from src.infrastructure.repository.FileInfoRepository import FileInfoRepository
 from src.infrastructure.repository.FileSystemRepository import FileSystemRepository
 from src.infrastructure.repository.GitHubReleaseRepository import GitHubReleaseRepository
 from src.infrastructure.repository.InstallationRepository import InstallationRepository
+from src.infrastructure.repository.InstalledSoftwareRepository import InstalledSoftwareRepository
 from src.infrastructure.repository.SettingsRepository import SettingsRepository
 from src.infrastructure.repository.TmpStorageRepository import TmpStorageRepository
 from src.infrastructure.RunDirectory import RunDirectory
@@ -67,6 +70,8 @@ class SortMyShit:
         SortFile,
         ListDuplicate,
         ListOldFiles,
+        InstalledSoftwareRepository,
+        ListUnusedSoftware,
         RemoveEmptyFolder,
         RemoveEmptyFile,
         RemoveDuplicate,
@@ -85,6 +90,7 @@ class SortMyShit:
         "CancellationInterface": TaskRunner,
         "ReleaseRepositoryInterface": GitHubReleaseRepository,
         "InstallationRepositoryInterface": InstallationRepository,
+        "InstalledSoftwareRepositoryInterface": InstalledSoftwareRepository,
     }
 
     views = {
@@ -93,6 +99,7 @@ class SortMyShit:
         "remove_empty_files": RemoveEmptyFilesView,
         "remove_empty_folders": RemoveEmptyFoldersView,
         "old_files": OldFilesView,
+        "unused_software": UnusedSoftwareView,
         "console": ConsoleView,
         "settings": SettingsView,
         "appearance": AppearanceView,
