@@ -8,13 +8,14 @@ from src.domain.entity.Theme import Theme
 
 
 class SMSInputWithLabel(Frame):
-    """A labelled folder field with a browse button."""
+    """A folder field with a browse button, labelled unless text is None: a field that
+    finishes a sentence written beside it has its label already."""
 
     def __init__(
         self,
         container,
         theme: Theme,
-        text: str,
+        text: str | None,
         setting_var: StringVar,
         width: int = 20,
     ):
@@ -22,12 +23,13 @@ class SMSInputWithLabel(Frame):
         self.columnconfigure(0, weight=1)
         self.theme = theme
 
-        SMSLabel(
-            container=self,
-            bg=theme.background,
-            fg=theme.text,
-            text=text,
-        ).grid(row=0, column=0, sticky="w", pady=(0, 4))
+        if text is not None:
+            SMSLabel(
+                container=self,
+                bg=theme.background,
+                fg=theme.text,
+                text=text,
+            ).grid(row=0, column=0, sticky="w", pady=(0, 4))
 
         SMSEntry(
             container=self,

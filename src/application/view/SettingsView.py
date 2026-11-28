@@ -55,6 +55,7 @@ class SettingsView(SMSView):
             self.__create_unused_software_section,
             self.__create_general_section,
             self.__create_updates_section,
+            self.__create_claude_section,
             self.__create_support_section,
         ])
 
@@ -201,6 +202,25 @@ class SettingsView(SMSView):
             font=Typography.SMALL,
         )
         self.update_state.grid(row=2, column=0, sticky="w", pady=(6, 0))
+
+        return section
+
+    def __create_claude_section(self, container) -> SMSSection:
+        """The key is masked on screen, and saved as it is typed, the way a folder is:
+        clicking another screen in the side bar takes no focus, and a key saved on
+        leaving the field would be lost on the way to the Claude screen."""
+        section = SMSSection(container, self.theme, "Claude")
+        self.__label(section, 0, "API key")
+
+        api_key = StringVar(self, value=self.settings_repository.fetch_one("claude_api_key"))
+        api_key.trace_add(
+            "write",
+            lambda name, index, mode: self.settings_repository.save_one("claude_api_key", api_key.get().strip()),
+        )
+
+        entry = SMSEntry(container=section.get_body(), theme=self.theme, string_var=api_key, width=30)
+        entry.entry.configure(show="•")
+        entry.grid(row=1, column=0, sticky="w")
 
         return section
 

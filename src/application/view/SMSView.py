@@ -130,13 +130,14 @@ class SMSView(ABC, Frame):
 
         self.__render_folder_settings()
 
-    def render_toolbar(self, buttons: list) -> SMSButtonContainer:
-        """buttons: a list of (label, command, variant) tuples.
+    def render_toolbar(self, buttons: list, direction: str = "horizontal") -> SMSButtonContainer:
+        """buttons: a list of (label, command, variant) tuples, laid in a row or, with
+        direction "vertical", one under the other.
 
         A screen holding a task runner gets a Cancel button after them, enabled only
         while one of its actions is running.
         """
-        toolbar = SMSButtonContainer(container=self, theme=self.theme, direction="horizontal")
+        toolbar = SMSButtonContainer(container=self, theme=self.theme, direction=direction)
 
         self.action_buttons = [
             SMSButton(

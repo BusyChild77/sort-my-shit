@@ -18,7 +18,7 @@ class SMSRenderer:
 
     Below WINDOW_MINIMUM_WIDTH the toolbars and the two folder columns start fighting for
     room; the side bar takes its width out of the window, so it is counted in it.
-    NAVIGATION and ACTION_ENTRIES are described in .claude/recipes/application-layer.md:213.
+    NAVIGATION and ACTION_ENTRIES are described in .claude/recipes/application-layer.md:237.
     """
 
     WINDOW_SIZE = "1600x900"
@@ -26,7 +26,7 @@ class SMSRenderer:
     WINDOW_MINIMUM_WIDTH = 1180
     WINDOW_MINIMUM_HEIGHT = 700
 
-    ACTION_ENTRIES = 10
+    ACTION_ENTRIES = 11
 
     NAVIGATION = [
         ("sort_files", "Sort files", "S"),
@@ -38,6 +38,7 @@ class SMSRenderer:
         ("stale_dependencies", "Remove stale dependencies", "T"),
         ("software_updates", "Update software", "G"),
         ("memory", "Free memory", "M"),
+        ("claude", "Ask Claude", "L"),
         ("console", "Console", "C"),
         ("settings", "Settings", "P"),
         ("appearance", "Appearance", "A"),
@@ -63,7 +64,7 @@ class SMSRenderer:
     def render(self, root: Tk, view_manager: ViewManager):
         """The font is registered before the families are read, see
         .claude/recipes/fonts.md:12, and the icon is applied to the dialogs as well, see
-        .claude/recipes/application-layer.md:152. The update check comes last, so its
+        .claude/recipes/application-layer.md:175. The update check comes last, so its
         prompt has a window to sit over rather than appearing on its own while the
         interface is still being built."""
         self.root = root

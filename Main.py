@@ -8,6 +8,7 @@ from src.application.service.TaskRunner import TaskRunner
 from src.application.service.ThemeProvider import ThemeProvider
 from src.application.service.UpdatePrompt import UpdatePrompt
 from src.application.view.AppearanceView import AppearanceView
+from src.application.view.ClaudeView import ClaudeView
 from src.application.view.ConsoleView import ConsoleView
 from src.application.view.MemoryView import MemoryView
 from src.application.view.OldFilesView import OldFilesView
@@ -20,6 +21,10 @@ from src.application.view.SortFilesView import SortFilesView
 from src.application.view.StaleDependenciesView import StaleDependenciesView
 from src.application.view.UnusedSoftwareView import UnusedSoftwareView
 
+from src.domain.service.assist.AskClaude import AskClaude
+from src.domain.service.assist.FolderSortTools import FolderSortTools
+from src.domain.service.assist.MemoryTools import MemoryTools
+from src.domain.service.assist.SpaceTools import SpaceTools
 from src.domain.service.compare.CompareBinary import CompareBinary
 from src.domain.service.compare.CompareFileName import CompareFileName
 from src.domain.service.folder.CheckFolder import CheckFolder
@@ -46,6 +51,7 @@ from src.domain.service.update.CheckForUpdate import CheckForUpdate
 from src.domain.service.update.UpdateSoftware import UpdateSoftware
 
 from src.infrastructure.logger.LogFileLogger import LogFileLogger
+from src.infrastructure.repository.ClaudeRepository import ClaudeRepository
 from src.infrastructure.repository.FileInfoRepository import FileInfoRepository
 from src.infrastructure.repository.FileSystemRepository import FileSystemRepository
 from src.infrastructure.repository.GitHubReleaseRepository import GitHubReleaseRepository
@@ -106,6 +112,11 @@ class SortMyShit:
         RemoveEmptyFile,
         RemoveDuplicate,
         RemoveOldFile,
+        ClaudeRepository,
+        MemoryTools,
+        SpaceTools,
+        FolderSortTools,
+        AskClaude,
         CheckForUpdate,
         ApplyUpdate,
         UpdatePrompt,
@@ -126,6 +137,7 @@ class SortMyShit:
         "ProcessRepositoryInterface": ProcessRepository,
         "SoftwareUpdateRepositoryInterface": SoftwareUpdateRepository,
         "StaleDependencyRepositoryInterface": StaleDependencyRepository,
+        "AssistantRepositoryInterface": ClaudeRepository,
     }
 
     views = {
@@ -138,6 +150,7 @@ class SortMyShit:
         "stale_dependencies": StaleDependenciesView,
         "software_updates": SoftwareUpdatesView,
         "memory": MemoryView,
+        "claude": ClaudeView,
         "console": ConsoleView,
         "settings": SettingsView,
         "appearance": AppearanceView,

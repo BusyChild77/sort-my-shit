@@ -18,7 +18,8 @@ class RemoveDuplicate:
         self.event_manager = event_manager
         self.cancellation = cancellation
 
-    def remove_duplicates(self, duplicatesList: list[DuplicateMatch]):
+    def remove_duplicates(self, duplicatesList: list[DuplicateMatch]) -> int:
+        """How many files could not be removed."""
         self.event_manager.trigger("status", "Removing duplicate files")
 
         failures = 0
@@ -27,7 +28,7 @@ class RemoveDuplicate:
             for file in duplicate.files:
                 if self.cancellation.is_cancelled():
                     self.event_manager.trigger("status", "Duplicate removal cancelled")
-                    return
+                    return failures
 
                 if not self.__remove(file, duplicate):
                     failures += 1
@@ -36,6 +37,8 @@ class RemoveDuplicate:
             "status",
             "Done" if failures == 0 else f"Done, {failures} file(s) could not be removed"
         )
+
+        return failures
 
     def __remove(self, file: FileInfo, duplicate: DuplicateMatch) -> bool:
         """False when the file is still there. A share that dropped between the analysis

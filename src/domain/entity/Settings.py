@@ -5,7 +5,7 @@ from src.domain.entity.Theme import Theme
 
 class Settings:
     """The defaults, and what an older settings file is migrated from, see
-    .claude/recipes/settings.md:17. renamed_user_settings maps a legacy name to its
+    .claude/recipes/settings.md:26. renamed_user_settings maps a legacy name to its
     current one, folder_list_user_settings lists the settings once holding a single
     folder, and legacy_theme_colors maps a flat color used before the "theme" setting to
     the theme color it became."""
@@ -65,6 +65,8 @@ class Settings:
         "binary_comparison_large_files_threshold": 5000000,
         "old_file_age_days": 365,
         "unused_software_age_days": 365,
+        "claude_api_key": "",
+        "assistant_sort_folder": "/path/to/folder/to/sort",
     }
 
     renamed_user_settings = {

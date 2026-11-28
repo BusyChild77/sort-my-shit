@@ -29,6 +29,28 @@ class SortFile:
     def sort(self, operations: list[SortOperation]) -> None:
         keep_original_files = self.settings_repository.fetch_one("keep_original_files")
 
+        failures = self.__transfer_all(operations, keep_original_files)
+        if failures is None:
+            return
+
+        if not keep_original_files and self.settings_repository.fetch_one("delete_empty_source_folders"):
+            self.__delete_empty_source_folders()
+
+        self.__report(failures)
+
+    def move(self, operations: list[SortOperation]) -> int | None:
+        """How many files could not be moved, None when cancelled. Moves, whatever the sort settings say, and leaves the source folders alone:
+        a folder sorted in place would only gain a copy of each file inside itself, and
+        its source folders are not the ones the settings list."""
+        failures = self.__transfer_all(operations, False)
+
+        if failures is not None:
+            self.__report(failures)
+
+        return failures
+
+    def __transfer_all(self, operations: list[SortOperation], keep_original_files: bool) -> int | None:
+        """How many files could not be transferred, or None when the run was cancelled."""
         self.event_manager.trigger("status", "Begin moving files to sorted folder")
 
         failures = 0
@@ -36,14 +58,14 @@ class SortFile:
         for sorted_so_far, operation in enumerate(operations):
             if self.cancellation.is_cancelled():
                 self.event_manager.trigger("status", f"Sort cancelled after {sorted_so_far} file(s)")
-                return
+                return None
 
             if not self.__transfer(operation, keep_original_files):
                 failures += 1
 
-        if not keep_original_files and self.settings_repository.fetch_one("delete_empty_source_folders"):
-            self.__delete_empty_source_folders()
+        return failures
 
+    def __report(self, failures: int) -> None:
         self.event_manager.trigger(
             "status",
             "Done" if failures == 0 else f"Done, {failures} file(s) could not be transferred"

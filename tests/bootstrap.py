@@ -16,15 +16,18 @@ from tests.domain.entity.SettingsTest import SettingsTest
 from tests.domain.entity.ThemeTest import ThemeTest
 from tests.domain.entity.VersionTest import VersionTest
 from tests.domain.service.ApplyUpdateTest import ApplyUpdateTest
+from tests.domain.service.AskClaudeTest import AskClaudeTest
 from tests.domain.service.CheckFolderTest import CheckFolderTest
 from tests.domain.service.CheckForUpdateTest import CheckForUpdateTest
 from tests.domain.service.CompareBinaryTest import BinaryComparatorTest
 from tests.domain.service.CompareFileNameTest import FileNameComparatorTest
+from tests.domain.service.FolderSortToolsTest import FolderSortToolsTest
 from tests.domain.service.KillProcessTest import KillProcessTest
 from tests.domain.service.ListDuplicateTest import ListDuplicateTest
 from tests.domain.service.ListIdleProcessTest import ListIdleProcessTest
 from tests.domain.service.ListOldFilesTest import ListOldFilesTest
 from tests.domain.service.ListUnusedSoftwareTest import ListUnusedSoftwareTest
+from tests.domain.service.MemoryToolsTest import MemoryToolsTest
 from tests.domain.service.PlanSortTest import PlanSortTest
 from tests.domain.service.RemoveDuplicateTest import RemoveDuplicateTest
 from tests.domain.service.RemoveEmptyFileTest import RemoveEmptyFileTest
@@ -35,8 +38,10 @@ from tests.domain.service.RemoveStaleDependencyTest import RemoveStaleDependency
 from tests.domain.service.ResolveCategoryTest import ResolveCategoryTest
 from tests.domain.service.ResolvePictureSizeTest import ResolvePictureSizeTest
 from tests.domain.service.SortFileTest import SortFileTest
+from tests.domain.service.SpaceToolsTest import SpaceToolsTest
 from tests.domain.service.UpdateSoftwareTest import UpdateSoftwareTest
 from tests.infrastructure.logger.LogFileLoggerTest import LogFileLoggerTest
+from tests.infrastructure.repository.ClaudeRepositoryTest import ClaudeRepositoryTest
 from tests.infrastructure.repository.FileInfoRepositoryTest import FileInfoRepositoryTest
 from tests.infrastructure.repository.FileSystemRepositoryTest import FileSystemRepositoryTest
 from tests.infrastructure.repository.ImageRepositoryTest import ImageRepositoryTest
@@ -89,15 +94,18 @@ test_cases = [
     ThemeTest,
     VersionTest,
     ApplyUpdateTest,
+    AskClaudeTest,
     CheckFolderTest,
     CheckForUpdateTest,
     BinaryComparatorTest,
     FileNameComparatorTest,
+    FolderSortToolsTest,
     KillProcessTest,
     ListDuplicateTest,
     ListIdleProcessTest,
     ListOldFilesTest,
     ListUnusedSoftwareTest,
+    MemoryToolsTest,
     PlanSortTest,
     RemoveDuplicateTest,
     RemoveEmptyFileTest,
@@ -108,8 +116,10 @@ test_cases = [
     ResolveCategoryTest,
     ResolvePictureSizeTest,
     SortFileTest,
+    SpaceToolsTest,
     UpdateSoftwareTest,
     LogFileLoggerTest,
+    ClaudeRepositoryTest,
     FileInfoRepositoryTest,
     FileSystemRepositoryTest,
     ImageRepositoryTest,

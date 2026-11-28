@@ -157,3 +157,34 @@ class SortFileTest(TestCase):
         self.sort_file.sort([self.operation])
 
         self.file_system_repository_mock.remove_folder.assert_not_called()
+
+    def test_given_the_source_files_are_kept_when_moving_in_place_then_files_are_moved_all_the_same(self):
+        """A folder sorted in place would only gain a copy of each file inside itself."""
+        self.assertEqual(self.sort_file.move([self.operation]), 0)
+
+        self.file_system_repository_mock.move_file.assert_called_once_with(
+            "/source/report.pdf", "/destination/docs/report.pdf"
+        )
+        self.file_system_repository_mock.copy_file.assert_not_called()
+
+    def test_given_empty_source_folders_are_to_be_deleted_when_moving_in_place_then_no_folder_is_deleted(self):
+        """The folder sorted in place is not one of the source folders the settings list."""
+        self.settings["keep_original_files"] = False
+        self.settings["delete_empty_source_folders"] = True
+        self.file_system_repository_mock.list_empty_folders.return_value = ["/source/empty"]
+
+        self.sort_file.move([self.operation])
+
+        self.file_system_repository_mock.list_empty_folders.assert_not_called()
+        self.file_system_repository_mock.remove_folder.assert_not_called()
+
+    def test_given_a_file_that_cannot_be_moved_when_moving_in_place_then_it_is_counted(self):
+        self.file_system_repository_mock.move_file.side_effect = PermissionError("read only")
+
+        self.assertEqual(self.sort_file.move([self.operation]), 1)
+
+    def test_given_a_cancelled_run_when_moving_in_place_then_nothing_is_moved_and_none_is_answered(self):
+        self.cancellation_mock.is_cancelled.return_value = True
+
+        self.assertIsNone(self.sort_file.move([self.operation]))
+        self.file_system_repository_mock.move_file.assert_not_called()

@@ -1,4 +1,4 @@
-from os import path as os_path, walk as os_walk, makedirs as os_makedirs, rmdir as os_rmdir
+from os import path as os_path, walk as os_walk, makedirs as os_makedirs, rmdir as os_rmdir, scandir as os_scandir
 from shutil import copy2 as shutil_copy2, move as shutil_move
 from threading import Thread
 
@@ -47,6 +47,22 @@ class FileSystemRepository(FileSystemRepositoryInterface):
                 empty_folders.append(root)
 
         return empty_folders
+
+    def list_folder(self, folder_path: str) -> tuple[list[str], list[str]]:
+        files = []
+        folders = []
+
+        with os_scandir(folder_path) as entries:
+            for entry in entries:
+                if entry.is_symlink():
+                    continue
+
+                if entry.is_file():
+                    files.append(entry.name)
+                elif entry.is_dir():
+                    folders.append(entry.name)
+
+        return sorted(files), sorted(folders)
 
     def folder_exists(self, folder_path: str) -> bool:
         return os_path.isdir(folder_path)

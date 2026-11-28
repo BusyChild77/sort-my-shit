@@ -117,6 +117,18 @@ class FileSystemRepositoryTest(TestCase):
 
         self.assertTrue(self.file_system_repository.folder_exists(f"{self.root_folder}/a/b/c"))
 
+    def test_given_files_and_folders_when_listing_a_folder_then_only_its_own_level_is_listed_without_links(self):
+        self.__create_file("downloads/b.pdf")
+        self.__create_file("downloads/a.jpg")
+        self.__create_file("downloads/Photos/inside.jpg")
+        Path(self.root_folder, "downloads", "link.pdf").symlink_to(Path(self.root_folder, "downloads", "b.pdf"))
+        Path(self.root_folder, "downloads", "elsewhere").symlink_to(Path(self.root_folder, "downloads", "Photos"))
+
+        self.assertEqual(
+            self.file_system_repository.list_folder(f"{self.root_folder}/downloads"),
+            (["a.jpg", "b.pdf"], ["Photos"]),
+        )
+
     def __create_folder(self, relative_path: str):
         Path(self.root_folder, relative_path).mkdir(parents=True, exist_ok=True)
 

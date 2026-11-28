@@ -21,6 +21,12 @@ class FileSystemRepositoryInterface(ABC):
         pass
 
     @abstractmethod
+    def list_folder(self, folder_path: str) -> tuple[list[str], list[str]]:
+        """The names of the files and of the folders directly inside folder_path, each
+        sorted. A symlink is in neither."""
+        pass
+
+    @abstractmethod
     def folder_exists(self, folder_path: str) -> bool:
         pass
 
