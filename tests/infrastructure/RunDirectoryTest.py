@@ -18,6 +18,20 @@ class RunDirectoryTest(TestCase):
     def tearDown(self):
         self.environment.stop()
 
+    def test_given_a_run_directory_when_asked_twice_for_its_path_then_it_is_resolved_once(self):
+        """Settings and the log both ask, and must end up in the same folder."""
+        with patch.object(RunDirectory, "resolve", side_effect=["/first", "/second"]):
+            run_directory = RunDirectory()
+
+            self.assertEqual((run_directory.path(), run_directory.path()), ("/first", "/first"))
+
+    def test_given_a_run_directory_made_for_a_folder_when_asked_for_its_path_then_nothing_is_resolved(self):
+        """How the benchmark keeps away from the settings of the developer running it."""
+        with patch.object(RunDirectory, "resolve") as resolve:
+            self.assertEqual(RunDirectory.at("/benchmark").path(), "/benchmark")
+
+        resolve.assert_not_called()
+
     def test_given_a_plain_executable_when_resolving_then_its_own_folder_is_used(self):
         with patch("src.infrastructure.RunDirectory.sys_argv", [os_path.join("/writable", "SortMyShit")]):
             with patch("src.infrastructure.RunDirectory.os_access", return_value=True):

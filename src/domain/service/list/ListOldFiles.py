@@ -28,7 +28,7 @@ class ListOldFiles:
 
     def list_files_not_accessed(self) -> list[FileInfo]:
         """Oldest first. The files are never opened, see
-        .claude/recipes/domain-layer.md:119."""
+        .claude/recipes/domain-layer.md:131."""
         days = self.__days()
 
         self.event_manager.trigger("status", "Fetching files")

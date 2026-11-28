@@ -1,9 +1,8 @@
-from tkinter import constants as tk_constants
-
 from src.application.component.SMSTextBox import SMSTextBox
-from src.application.service.EventManager import EventManager
+from src.application.service.MainThread import MainThread
 from src.application.service.ThemeProvider import ThemeProvider
 from src.application.view.SMSView import SMSView
+from src.domain.event.EventManagerInterface import EventManagerInterface
 
 
 class ConsoleView(SMSView):
@@ -11,9 +10,10 @@ class ConsoleView(SMSView):
         self,
         container,
         theme_provider: ThemeProvider,
-        event_manager: EventManager,
+        event_manager: EventManagerInterface,
+        main_thread: MainThread,
     ):
-        super().__init__(container, theme_provider, event_manager)
+        super().__init__(container, theme_provider, event_manager, main_thread)
 
         self.create_view()
 
@@ -25,15 +25,7 @@ class ConsoleView(SMSView):
         self.output = SMSTextBox(container=self, theme=self.theme)
         self.output.grid(row=self.ROW_BODY, column=0, sticky="nsew")
 
-        self.subscribe("output", self.__show_entry_in_main_output)
-
-    def __show_entry_in_main_output(self, message: str):
-        self.output.config(state=tk_constants.NORMAL)
-        self.output.insert(tk_constants.END, message + "\n")
-        self.output.see(tk_constants.END)
-        self.output.config(state=tk_constants.DISABLED)
+        self.subscribe("output", lambda message: self.output.append(message + "\n"))
 
     def __clear(self):
-        self.output.config(state=tk_constants.NORMAL)
-        self.output.delete("1.0", tk_constants.END)
-        self.output.config(state=tk_constants.DISABLED)
+        self.output.clear()

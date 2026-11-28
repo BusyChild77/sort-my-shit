@@ -8,7 +8,7 @@ from src.infrastructure.software.LastAccess import LastAccess
 
 class LastAccessTest(TestCase):
     def setUp(self):
-        self.root_folder = str(Path().resolve() / "tests/infrastructure/software/LastAccessTest")
+        self.root_folder = str(Path(__file__).resolve().parent / "LastAccessTest")
         rmtree(self.root_folder, ignore_errors=True)
         Path(self.root_folder, "bin").mkdir(parents=True, exist_ok=True)
         self.last_access = LastAccess()

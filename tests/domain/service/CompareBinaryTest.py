@@ -9,7 +9,7 @@ from src.domain.service.compare.CompareBinary import CompareBinary
 from src.domain.task.CancellationInterface import CancellationInterface
 
 
-class BinaryComparatorTest(TestCase):
+class CompareBinaryTest(TestCase):
     def setUp(self):
         self.settings = {
             "binary_comparison_large_files_threshold": 50000,

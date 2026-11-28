@@ -4,14 +4,14 @@ from shutil import rmtree
 from unittest import TestCase
 from unittest.mock import Mock, patch
 
-from src.application.service.EventManager import EventManager
+from src.domain.event.EventManagerInterface import EventManagerInterface
+from src.domain.repository.SettingsRepositoryInterface import SettingsRepositoryInterface
 from src.infrastructure.repository.FileInfoRepository import FileInfoRepository
-from src.infrastructure.repository.SettingsRepository import SettingsRepository
 
 
 class FileInfoRepositoryTest(TestCase):
     def setUp(self):
-        self.root_folder = str(Path().resolve() / "tests/infrastructure/repository/FileInfoRepositoryTest")
+        self.root_folder = str(Path(__file__).resolve().parent / "FileInfoRepositoryTest")
         rmtree(self.root_folder, ignore_errors=True)
         Path(self.root_folder).mkdir(parents=True, exist_ok=True)
 
@@ -21,10 +21,10 @@ class FileInfoRepositoryTest(TestCase):
             "binary_search_large_files": False,
         }
 
-        self.settings_repository_mock = Mock(SettingsRepository)
+        self.settings_repository_mock = Mock(SettingsRepositoryInterface)
         self.settings_repository_mock.fetch_one.side_effect = lambda name: self.settings[name]
 
-        self.event_manager_mock = Mock(EventManager)
+        self.event_manager_mock = Mock(EventManagerInterface)
 
         self.file_info_repository = FileInfoRepository(
             self.settings_repository_mock,
@@ -159,6 +159,73 @@ class FileInfoRepositoryTest(TestCase):
 
         self.assertIsNone(self.file_info_repository.fetch_one_without_reading(self.root_folder + "/gone.pdf"))
         self.assertIsNone(self.file_info_repository.fetch_one_without_reading(self.root_folder + "/link.pdf"))
+
+    def test_given_a_folder_whose_name_reads_as_a_pattern_when_fetching_it_then_its_files_are_found(self):
+        """Its path used to be handed to glob, where [2019] is a set of characters and
+        not a name: every file in it went unseen."""
+        self.__create_file("Photos [2019]/beach.jpg", "TEST_FILE_CONTENT")
+        self.__create_file("draft*/notes.txt", "TEST_FILE_CONTENT")
+
+        files = self.file_info_repository.fetch_all_from_folder(self.root_folder)
+
+        self.assertEqual(sorted(file.file_name for file in files), ["beach.jpg", "notes.txt"])
+
+    def test_given_hidden_files_and_files_with_no_extension_when_fetching_a_folder_then_they_are_left_out(self):
+        """.gitkeep is meant to be empty, and the scans have only ever looked at names
+        with an extension."""
+        self.__create_file("report.pdf", "TEST_FILE_CONTENT")
+        self.__create_file(".gitkeep", "")
+        self.__create_file("Makefile", "TEST_FILE_CONTENT")
+
+        files = self.file_info_repository.fetch_all_from_folder(self.root_folder, skip_empty_files=False)
+
+        self.assertEqual([file.file_name for file in files], ["report.pdf"])
+
+    def test_given_nested_folders_when_fetching_then_a_folder_s_own_files_come_before_those_inside_it(self):
+        """The first file listed is the one kept when duplicates are removed."""
+        self.__create_file("2024/report.pdf", "TEST_FILE_CONTENT")
+        self.__create_file("report.pdf", "TEST_FILE_CONTENT")
+
+        files = self.file_info_repository.fetch_all_from_folder(self.root_folder)
+
+        self.assertEqual(
+            [file.full_path for file in files],
+            [str(Path(self.root_folder, "report.pdf")), str(Path(self.root_folder, "2024", "report.pdf"))],
+        )
+
+    def test_given_a_file_too_large_to_compare_when_fetching_a_folder_then_it_is_skipped_and_logged(self):
+        self.settings["binary_comparison_large_files_threshold"] = 4
+        self.__create_file("movie.mkv", "TEST_FILE_CONTENT")
+
+        self.assertEqual(self.file_info_repository.fetch_all_from_folder(self.root_folder), [])
+        self.event_manager_mock.trigger.assert_any_call("output", "Skipping large file " + self.root_folder + "/movie.mkv")
+
+    def test_given_one_file_when_reading_it_again_then_it_carries_its_size_and_first_bytes_whatever_its_size(self):
+        """What a removal asks before deleting a file it listed: a large one is read too."""
+        self.settings["binary_comparison_large_files_threshold"] = 4
+        self.__create_file("report.pdf", "TEST_FILE_CONTENT")
+
+        file = self.file_info_repository.fetch_one(self.root_folder + "/report.pdf")
+
+        self.assertEqual((file.size, file.partial_contents), (len("TEST_FILE_CONTENT"), b"TEST_FILE_CONTENT"))
+
+    def test_given_a_file_gone_turned_into_a_link_or_unreadable_when_reading_it_again_then_there_is_nothing(self):
+        self.__create_file("report.pdf", "TEST_FILE_CONTENT")
+        self.__create_file("locked.pdf", "TEST_FILE_CONTENT")
+        Path(self.root_folder, "link.pdf").symlink_to(Path(self.root_folder, "report.pdf"))
+
+        with patch("builtins.open", side_effect=self.__refuse_one("locked.pdf")):
+            self.assertIsNone(self.file_info_repository.fetch_one(self.root_folder + "/locked.pdf"))
+
+        self.assertIsNone(self.file_info_repository.fetch_one(self.root_folder + "/gone.pdf"))
+        self.assertIsNone(self.file_info_repository.fetch_one(self.root_folder + "/link.pdf"))
+
+    def test_given_a_file_when_removing_it_then_it_is_gone(self):
+        self.__create_file("report.pdf", "TEST_FILE_CONTENT")
+
+        self.file_info_repository.remove_one(self.root_folder + "/report.pdf")
+
+        self.assertFalse(Path(self.root_folder, "report.pdf").exists())
 
     def __create_file(self, relative_path: str, contents: str):
         file_path = Path(self.root_folder, relative_path)

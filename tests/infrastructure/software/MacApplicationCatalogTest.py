@@ -15,7 +15,7 @@ class MacApplicationCatalogTest(TestCase):
     SPOTLIGHT_DATE = datetime(2025, 3, 1, 9, 30, tzinfo=timezone.utc).timestamp()
 
     def setUp(self):
-        self.root_folder = str(Path().resolve() / "tests/infrastructure/software/MacApplicationCatalogTest")
+        self.root_folder = str(Path(__file__).resolve().parent / "MacApplicationCatalogTest")
         rmtree(self.root_folder, ignore_errors=True)
         Path(self.root_folder, "Applications", "GIMP.app", "Contents", "MacOS").mkdir(parents=True)
         Path(self.root_folder, "Applications", "notes.txt").write_text("not an app")

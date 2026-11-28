@@ -37,3 +37,25 @@ jobs:
       run: |
         python -m unittest --failfast --verbose ./tests/bootstrap.py
 
+  # The interface under load: every screen driven over thousands of files, each step held
+  # to a budget. A runner has no display, so Xvfb provides one. See
+  # .claude/recipes/benchmark.md.
+  benchmark-interface:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+    - name: Set up Python 3.10
+      uses: actions/setup-python@v3
+      with:
+        python-version: "3.10"
+    - name: Install dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install --yes xvfb
+        python -m pip install --upgrade pip
+        if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+    - name: Benchmark the interface over thousands of files
+      run: |
+        xvfb-run --auto-servernum --server-args="-screen 0 1920x1080x24" \
+          python -m unittest --verbose ./tests/benchmark/bootstrap.py

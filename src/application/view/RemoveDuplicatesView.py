@@ -1,34 +1,37 @@
 from src.application.component.SMSComparisonCard import SMSComparisonCard
-from src.application.service.EventManager import EventManager
+from src.application.service.MainThread import MainThread
 from src.application.service.TaskRunner import TaskRunner
 from src.application.service.ThemeProvider import ThemeProvider
-from src.application.view.SMSView import SMSView
+from src.application.view.SMSAnalysisView import SMSAnalysisView
+from src.domain.entity.DuplicateMatch import DuplicateMatch
+from src.domain.event.EventManagerInterface import EventManagerInterface
+from src.domain.repository.SettingsRepositoryInterface import SettingsRepositoryInterface
+from src.domain.repository.TmpStorageRepositoryInterface import TmpStorageRepositoryInterface
 from src.domain.service.list.ListDuplicate import ListDuplicate
 from src.domain.service.remove.RemoveDuplicate import RemoveDuplicate
-from src.infrastructure.repository.SettingsRepository import SettingsRepository
-from src.infrastructure.repository.TmpStorageRepository import TmpStorageRepository
 
 
-class RemoveDuplicatesView(SMSView):
+class RemoveDuplicatesView(SMSAnalysisView):
     STORAGE_KEY = "duplicate_matches"
 
     def __init__(
         self,
         container,
         theme_provider: ThemeProvider,
-        settings_repository: SettingsRepository,
+        settings_repository: SettingsRepositoryInterface,
         list_duplicates: ListDuplicate,
         duplicate_remover: RemoveDuplicate,
-        tmp_storage_repository: TmpStorageRepository,
-        event_manager: EventManager,
+        tmp_storage_repository: TmpStorageRepositoryInterface,
+        event_manager: EventManagerInterface,
+        main_thread: MainThread,
         task_runner: TaskRunner,
     ):
-        self.settings_repository = settings_repository
         self.list_duplicates = list_duplicates
         self.duplicate_remover = duplicate_remover
-        self.tmp_storage_repository = tmp_storage_repository
 
-        super().__init__(container, theme_provider, event_manager, task_runner)
+        super().__init__(
+            container, theme_provider, settings_repository, tmp_storage_repository, event_manager, main_thread, task_runner
+        )
 
         self.create_view()
 
@@ -36,46 +39,17 @@ class RemoveDuplicatesView(SMSView):
         self.render_title("Remove duplicates")
         self.render_folders(self.settings_repository, {"remove_duplicates_folders": "Folders to process"})
         self.render_toolbar([
-            ("Launch analysis", self.__list_duplicates, "ghost"),
-            ("Run duplicate removal", self.__remove_duplicates, "primary"),
+            ("Launch analysis", self.start_analysis, "ghost"),
+            ("Run duplicate removal", self.start_action, "primary"),
         ])
         self.render_status()
         self.render_body("Launch an analysis to list the duplicates found in this folder.")
 
-    def __list_duplicates(self):
-        self.run_in_background(self.list_duplicates.list_duplicates, self.__listed)
+    def analyse(self) -> list[DuplicateMatch]:
+        return self.list_duplicates.list_duplicates()
 
-    def __listed(self, duplicate_matches: list):
-        self.render_results(
-            duplicate_matches,
-            lambda duplicate_match: SMSComparisonCard(
-                self.body.get_interior(),
-                theme=self.theme,
-                duplicate_match=duplicate_match,
-            ),
-        )
+    def act(self, duplicate_matches: list[DuplicateMatch]):
+        self.duplicate_remover.remove_duplicates(duplicate_matches)
 
-        self.tmp_storage_repository.save_one(self.STORAGE_KEY, duplicate_matches)
-
-    def __remove_duplicates(self):
-        """Without an analysis behind it, one runs first: both halves read every file in
-        the folders, so the removal is started from what the analysis came back with."""
-        if self.tmp_storage_repository.has(self.STORAGE_KEY):
-            self.__remove(self.tmp_storage_repository.fetch_one(self.STORAGE_KEY))
-            return
-
-        self.run_in_background(self.list_duplicates.list_duplicates, self.__listed_then_remove)
-
-    def __listed_then_remove(self, duplicate_matches: list):
-        self.__listed(duplicate_matches)
-        self.__remove(duplicate_matches)
-
-    def __remove(self, duplicate_matches: list):
-        self.run_in_background(
-            lambda: self.duplicate_remover.remove_duplicates(duplicate_matches),
-            self.__removed,
-        )
-
-    def __removed(self, result):
-        self.render_results([], None)
-        self.tmp_storage_repository.remove_one(self.STORAGE_KEY)
+    def card_for(self, duplicate_match: DuplicateMatch) -> SMSComparisonCard:
+        return SMSComparisonCard(self.body.get_interior(), theme=self.theme, duplicate_match=duplicate_match)

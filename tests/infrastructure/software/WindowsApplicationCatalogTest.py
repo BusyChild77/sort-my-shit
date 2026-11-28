@@ -20,7 +20,7 @@ class WindowsApplicationCatalogTest(TestCase):
     GIMP = "C:\\Program Files\\GIMP 2\\bin\\gimp.exe"
 
     def setUp(self):
-        self.root_folder = str(Path().resolve() / "tests/infrastructure/software/WindowsApplicationCatalogTest")
+        self.root_folder = str(Path(__file__).resolve().parent / "WindowsApplicationCatalogTest")
         rmtree(self.root_folder, ignore_errors=True)
         Path(self.root_folder).mkdir(parents=True)
 

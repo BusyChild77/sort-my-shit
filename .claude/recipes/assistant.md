@@ -32,7 +32,8 @@ rules hold whatever Claude sends:
   refused. Nothing is overwritten, and nothing is deleted.
 
 A tool that does not like its arguments raises `ValueError`, which goes back to Claude as
-an error to correct rather than running anything.
+an error to correct rather than running anything. `ToolArguments` describes and checks the
+lists Claude passes — pids, paths, ids — the same way for every tool.
 
 ## The conversation
 

@@ -3,17 +3,18 @@ from pathlib import Path
 from shutil import rmtree
 from unittest import TestCase
 
+from src.domain.entity.Settings import Settings
 from src.domain.entity.Theme import Theme
+from src.infrastructure.RunDirectory import RunDirectory
 from src.infrastructure.repository.SettingsRepository import SettingsRepository
 
 
 class SettingsRepositoryTest(TestCase):
     def setUp(self):
-        self.run_dir = str(Path().resolve() / "tests/infrastructure/repository/SettingsRepositoryTest")
+        self.run_dir = str(Path(__file__).resolve().parent / "SettingsRepositoryTest")
         Path(self.run_dir).mkdir(parents=True, exist_ok=True)
 
-        self.settings_repository = SettingsRepository()
-        self.settings_repository.runDir = self.run_dir
+        self.settings_repository = SettingsRepository(RunDirectory.at(self.run_dir))
 
         super().setUp()
 
@@ -24,8 +25,8 @@ class SettingsRepositoryTest(TestCase):
     def test_given_no_settings_file_when_fetching_settings_then_the_defaults_are_written(self):
         settings = self.settings_repository.fetch_all()
 
-        self.assertEqual(settings, SettingsRepository.app_settings.default_user_settings)
-        self.assertEqual(self.__written_settings(), SettingsRepository.app_settings.default_user_settings)
+        self.assertEqual(settings, Settings.default_user_settings)
+        self.assertEqual(self.__written_settings(), Settings.default_user_settings)
 
     def test_given_settings_missing_a_recent_option_when_fetching_settings_then_its_default_is_used(self):
         self.__given_settings({"destination_folder": "/destination"})

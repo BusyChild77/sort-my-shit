@@ -7,14 +7,15 @@ from src.application.component.SMSLabel import SMSLabel
 from src.application.component.SMSLink import SMSLink
 from src.application.component.SMSSection import SMSSection
 from src.application.service.Donation import Donation
-from src.application.service.EventManager import EventManager
+from src.application.service.MainThread import MainThread
 from src.application.service.OtherProject import OtherProject
 from src.application.service.ThemeProvider import ThemeProvider
 from src.application.service.Typography import Typography
 from src.application.service.UpdatePrompt import UpdatePrompt
 from src.application.view.SMSView import SMSView
 from src.domain.entity.Version import Version
-from src.infrastructure.repository.SettingsRepository import SettingsRepository
+from src.domain.event.EventManagerInterface import EventManagerInterface
+from src.domain.repository.SettingsRepositoryInterface import SettingsRepositoryInterface
 
 
 class SettingsView(SMSView):
@@ -32,16 +33,17 @@ class SettingsView(SMSView):
         self,
         container,
         theme_provider: ThemeProvider,
-        settings_repository: SettingsRepository,
+        settings_repository: SettingsRepositoryInterface,
         update_prompt: UpdatePrompt,
-        event_manager: EventManager,
+        event_manager: EventManagerInterface,
+        main_thread: MainThread,
     ):
         self.settings_repository = settings_repository
         self.update_prompt = update_prompt
         self.update_state = None
         self.link_state = None
 
-        super().__init__(container, theme_provider, event_manager)
+        super().__init__(container, theme_provider, event_manager, main_thread)
 
         self.create_view()
 
@@ -226,7 +228,7 @@ class SettingsView(SMSView):
 
     def __create_support_section(self, container) -> SMSSection:
         """The line under the links stays out of the layout until a link refuses to open,
-        see .claude/recipes/application-layer.md:211."""
+        see .claude/recipes/application-layer.md:245."""
         section = SMSSection(container, self.theme, "Support")
 
         SMSLabel(

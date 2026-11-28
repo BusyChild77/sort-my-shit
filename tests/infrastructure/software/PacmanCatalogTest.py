@@ -12,7 +12,7 @@ from src.infrastructure.software.PacmanCatalog import PacmanCatalog
 
 class PacmanCatalogTest(TestCase):
     def setUp(self):
-        self.root_folder = str(Path().resolve() / "tests/infrastructure/software/PacmanCatalogTest")
+        self.root_folder = str(Path(__file__).resolve().parent / "PacmanCatalogTest")
         rmtree(self.root_folder, ignore_errors=True)
         Path(self.root_folder, "local").mkdir(parents=True, exist_ok=True)
         Path(self.root_folder, "local", "ALPM_DB_VERSION").write_text("9\n")

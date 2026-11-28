@@ -1,22 +1,16 @@
-import sys
-
-from os import path as os_path
 from tkinter import PhotoImage
+
+from src.application.service.AssetPath import AssetPath
 
 
 class IconProvider:
-    """Finds the application icon and hands it over as a Tk image.
-
-    The file sits next to the sources when the app is run with python, and inside the
-    folder PyInstaller unpacks the bundle into once it is compiled, so the lookup goes
-    through both rather than through the current working directory.
+    """Finds the application icon, through AssetPath, and hands it over as a Tk image.
 
     LOGO_SIZE is the side of the side bar logo in pixels, see
-    .claude/recipes/application-layer.md:179.
+    .claude/recipes/application-layer.md:213.
     """
 
     ICON_FILE = "icon.png"
-    BUNDLED_ASSETS = os_path.join("src", "application", "assets")
 
     LOGO_SIZE = 32
 
@@ -25,7 +19,7 @@ class IconProvider:
         self.logo_image = None
 
     def get(self) -> PhotoImage:
-        """Held once built, see .claude/recipes/application-layer.md:173."""
+        """Held once built, see .claude/recipes/application-layer.md:207."""
         if self.icon is None:
             self.icon = PhotoImage(file=self.path())
 
@@ -47,14 +41,4 @@ class IconProvider:
         return max(1, width // cls.LOGO_SIZE)
 
     def path(self) -> str:
-        """_MEIPASS only exists once PyInstaller has unpacked the bundle, so it is read
-        through getattr."""
-        bundle = getattr(sys, "_MEIPASS", None)
-
-        if bundle is not None:
-            return os_path.join(bundle, self.BUNDLED_ASSETS, self.ICON_FILE)
-
-        return os_path.join(self.__assets_directory(), self.ICON_FILE)
-
-    def __assets_directory(self) -> str:
-        return os_path.join(os_path.dirname(os_path.dirname(os_path.abspath(__file__))), "assets")
+        return AssetPath.of(self.ICON_FILE)

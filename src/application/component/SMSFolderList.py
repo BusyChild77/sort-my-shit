@@ -99,7 +99,7 @@ class SMSFolderList(Frame):
         return row
 
     def __add_typed_folder(self):
-        if self.__add(self.__cleaned(self.typed_folder.get())):
+        if self.__add(self.cleaned(self.typed_folder.get())):
             self.typed_folder.set("")
 
     def __browse_folder(self):
@@ -170,14 +170,14 @@ class SMSFolderList(Frame):
         return row
 
     @staticmethod
-    def __cleaned(folder: str) -> str:
+    def cleaned(folder: str) -> str:
         """A trailing separator is what a path pasted out of a file browser carries, and
         it is the difference between one entry in the list and two of the same folder.
-        The last one is dropped unless it is the whole path, which is how a root is
-        written."""
+        It is dropped unless it is what makes the path a root: the whole of /, or the
+        one after a drive letter -- C: alone is wherever C: was last left, not C:\\."""
         folder = folder.strip()
 
-        while len(folder) > 1 and folder[-1] in ("/", "\\"):
+        while len(folder) > 1 and folder[-1] in ("/", "\\") and not folder[:-1].endswith(":"):
             folder = folder[:-1]
 
         return folder

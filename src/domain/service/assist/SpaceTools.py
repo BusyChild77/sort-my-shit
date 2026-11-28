@@ -7,6 +7,7 @@ from src.domain.entity.AssistantTool import AssistantTool
 from src.domain.entity.DuplicateMatch import DuplicateMatch
 from src.domain.entity.FileInfo import FileInfo
 from src.domain.repository.SettingsRepositoryInterface import SettingsRepositoryInterface
+from src.domain.service.assist.ToolArguments import ToolArguments
 from src.domain.service.list.ListDuplicate import ListDuplicate
 from src.domain.service.list.ListOldFiles import ListOldFiles
 from src.domain.service.list.ListStaleDependency import ListStaleDependency
@@ -24,19 +25,8 @@ class SpaceTools:
     LISTED_LIMIT = 200
     BYTES_PER_MEGABYTE = 1024 * 1024
 
-    NO_ARGUMENTS = {"type": "object", "properties": {}, "additionalProperties": False}
-    PATHS = {
-        "type": "object",
-        "properties": {"paths": {"type": "array", "items": {"type": "string"}, "minItems": 1}},
-        "required": ["paths"],
-        "additionalProperties": False,
-    }
-    IDS = {
-        "type": "object",
-        "properties": {"ids": {"type": "array", "items": {"type": "integer"}, "minItems": 1}},
-        "required": ["ids"],
-        "additionalProperties": False,
-    }
+    PATHS = ToolArguments.list_of("paths", "string")
+    IDS = ToolArguments.list_of("ids", "integer")
 
     def __init__(
         self,
@@ -68,20 +58,20 @@ class SpaceTools:
                 "list_old_files",
                 "List the files not opened for the number of days set in the app, in the folders set in the app, "
                 "largest first.",
-                self.NO_ARGUMENTS,
+                ToolArguments.NONE,
                 partial(self.__list_old_files, old_files),
             ),
             AssistantTool(
                 "list_duplicates",
                 "List the files that are copies of another file in the folders set in the app, largest first. "
                 "Each group names the file that is kept and its duplicates.",
-                self.NO_ARGUMENTS,
+                ToolArguments.NONE,
                 partial(self.__list_duplicates, duplicates),
             ),
             AssistantTool(
                 "list_stale_dependencies",
                 "List what the package managers on this computer say nothing needs any more.",
-                self.NO_ARGUMENTS,
+                ToolArguments.NONE,
                 partial(self.__list_stale, stale),
             ),
             AssistantTool(
@@ -158,7 +148,7 @@ class SpaceTools:
         })
 
     def __remove_files(self, old_files: dict, duplicates: dict, confirm: Callable, arguments: dict) -> str:
-        paths = self.__strings(arguments.get("paths"), "paths")
+        paths = ToolArguments.strings(arguments, "paths")
 
         unknown = [path for path in paths if path not in old_files and path not in duplicates]
         if unknown:
@@ -176,15 +166,13 @@ class SpaceTools:
         return f"{len(paths) - failures} file(s) deleted, {failures} could not be deleted."
 
     def __remove_stale(self, stale: dict, confirm: Callable, arguments: dict) -> str:
-        ids = arguments.get("ids")
-        if not isinstance(ids, list) or not ids or not all(isinstance(index, int) for index in ids):
-            raise ValueError("ids must be a non-empty list of integers")
+        ids = ToolArguments.integers(arguments, "ids")
 
         unknown = [index for index in ids if index not in stale]
         if unknown:
             raise ValueError(f"Only ids returned by list_stale_dependencies can be removed, not {unknown}")
 
-        dependencies = [stale[index] for index in dict.fromkeys(ids)]
+        dependencies = [stale[index] for index in ids]
         details = [f"{dependency.name} {dependency.detail} ({dependency.source})" for dependency in dependencies]
 
         if not confirm(f"Uninstall {len(dependencies)} stale dependency(ies)?", details):
@@ -204,13 +192,6 @@ class SpaceTools:
             picked.setdefault(id(match), (match, []))[1].append(file)
 
         return [DuplicateMatch(files, match.duplicate_of) for match, files in picked.values()]
-
-    @staticmethod
-    def __strings(values, name: str) -> list[str]:
-        if not isinstance(values, list) or not values or not all(isinstance(value, str) for value in values):
-            raise ValueError(f"{name} must be a non-empty list of strings")
-
-        return list(dict.fromkeys(values))
 
     def __megabytes(self, size: int) -> float:
         return round(size / self.BYTES_PER_MEGABYTE, 1)

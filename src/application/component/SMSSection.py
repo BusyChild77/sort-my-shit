@@ -1,6 +1,7 @@
 from tkinter import Frame
 
 from src.application.component.SMSLabel import SMSLabel
+from src.application.component.SMSSeparator import SMSSeparator
 from src.application.service.Typography import Typography
 from src.domain.entity.Theme import Theme
 
@@ -20,7 +21,7 @@ class SMSSection(Frame):
             font=Typography.SECTION,
         ).grid(row=0, column=0, sticky="w", pady=(0, 6))
 
-        Frame(self, bg=theme.border, height=1, bd=0).grid(row=1, column=0, sticky="ew")
+        SMSSeparator(self, theme).grid(row=1, column=0, sticky="ew")
 
         self.body = Frame(self, background=theme.background, pady=10)
         self.body.columnconfigure(0, weight=1)

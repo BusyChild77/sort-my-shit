@@ -35,12 +35,7 @@ class RemoveEmptyFolder:
                 self.event_manager.trigger("status", "Analysis cancelled")
                 return empty_folders
 
-            for empty_folder in self.file_system_repository.list_empty_folders(source_folder):
-                empty_folders.append(empty_folder)
-                self.event_manager.trigger(
-                    "foundEmptyFolder",
-                    f"Found empty directory {empty_folder}"
-                )
+            empty_folders += self.file_system_repository.list_empty_folders(source_folder)
 
         self.event_manager.trigger(
             "status",
@@ -50,13 +45,14 @@ class RemoveEmptyFolder:
 
         return empty_folders
 
-    def remove_empty_folders(self, empty_folders: list[str]) -> None:
+    def remove_empty_folders(self, empty_folders: list[str]) -> int:
+        """How many folders could not be deleted."""
         failures = 0
 
         for empty_folder in empty_folders:
             if self.cancellation.is_cancelled():
                 self.event_manager.trigger("status", "Empty folder removal cancelled")
-                return
+                return failures
 
             if not self.__remove(empty_folder):
                 failures += 1
@@ -68,6 +64,8 @@ class RemoveEmptyFolder:
             else f"Finished deleting empty directories, {failures} folder(s) could not be deleted."
         )
 
+        return failures
+
     def __remove(self, empty_folder: str) -> bool:
         """False when the folder is still there. A folder that filled up again since the
         analysis, or one on a share that has gone, must not stop the others."""
@@ -77,9 +75,6 @@ class RemoveEmptyFolder:
             self.event_manager.trigger("output", f"Could not delete empty directory {empty_folder}: {failure}")
             return False
 
-        self.event_manager.trigger(
-            "deletedEmptyFolder",
-            f"Deleted empty directory {empty_folder}"
-        )
+        self.event_manager.trigger("output", f"Deleted empty directory {empty_folder}")
 
         return True

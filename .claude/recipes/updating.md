@@ -15,4 +15,5 @@ replaced behind Gatekeeper's back is quarantined and refuses to open, and the di
 is only revealed to the user instead.
 
 The network call and the download run on a worker thread — `UpdatePrompt` marshals every
-widget touch back through `widget.after()`, because Tk is single threaded.
+widget touch back through `MainThread`, because Tk is single threaded and a worker
+calling Tk waits on the window, or raises once it is closing.

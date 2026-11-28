@@ -13,7 +13,7 @@ from src.infrastructure.software.LastAccess import LastAccess
 
 class HomebrewCatalogTest(TestCase):
     def setUp(self):
-        self.root_folder = str(Path().resolve() / "tests/infrastructure/software/HomebrewCatalogTest")
+        self.root_folder = str(Path(__file__).resolve().parent / "HomebrewCatalogTest")
         rmtree(self.root_folder, ignore_errors=True)
         Path(self.root_folder, "Cellar").mkdir(parents=True, exist_ok=True)
 

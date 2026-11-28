@@ -1,7 +1,7 @@
 from threading import Event
-from tkinter import TclError
 
 from src.application.component.SMSMessageDialog import SMSMessageDialog
+from src.application.service.MainThread import MainThread
 from src.domain.entity.Theme import Theme
 
 
@@ -9,29 +9,33 @@ class WorkerConfirmation:
     """A yes or no question asked from a worker, answered on the Tk thread.
 
     Claude's tools run in the worker the conversation runs in, and the dialog has to
-    open on the thread Tk runs on, see .claude/recipes/application-layer.md:106. The
-    worker waits for the answer; a window that went away answers no.
+    open on the thread Tk runs on, see .claude/recipes/application-layer.md:127. The
+    worker waits for the answer; a window that went away answers no, including one
+    closed before the question could be put.
     """
 
     DETAILS_LIMIT = 15
+    WAIT_SECONDS = 0.25
 
-    @classmethod
-    def ask(cls, widget, theme: Theme, title: str, question: str, details: list[str]) -> bool:
+    def __init__(self, main_thread: MainThread):
+        self.main_thread = main_thread
+
+    def ask(self, widget, theme: Theme, title: str, question: str, details: list[str]) -> bool:
         answer = []
         answered = Event()
 
         def ask_on_tk_thread():
             try:
-                answer.append(SMSMessageDialog.ask(widget, theme, title, question, details=cls.__shown(details)))
+                answer.append(SMSMessageDialog.ask(widget, theme, title, question, details=self.__shown(details)))
             finally:
                 answered.set()
 
-        try:
-            widget.after(0, ask_on_tk_thread)
-        except (TclError, RuntimeError):
+        if not self.main_thread.call(ask_on_tk_thread):
             return False
 
-        answered.wait()
+        while not answered.wait(self.WAIT_SECONDS):
+            if not self.main_thread.is_open():
+                return False
 
         return bool(answer and answer[0])
 

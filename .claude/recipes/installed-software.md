@@ -77,8 +77,9 @@ Windows one through its own uninstaller.
 `ListSoftwareUpdate` and `UpdateSoftware`, behind one catalog per manager in
 `software/update/`: apt, snap, Flatpak, dnf, pacman, Homebrew, npm, yarn, pip and winget.
 The domain groups what is selected by source, so **each manager runs once for everything
-picked from it**, which is one administrator prompt rather than one per package. Two of
-them do not do exactly what was ticked: pacman, because Arch does not support updating
+picked from it**, which is one administrator prompt rather than one per package — that is
+`RunPerSource`, shared with the removal of software and of stale dependencies, which differ
+in their words and nothing else. Two of them do not do exactly what was ticked: pacman, because Arch does not support updating
 part of a system, upgrades all of it; pip only ever touches the user's own packages, and a
 distribution marking its Python as externally managed refuses even those, on the console.
 

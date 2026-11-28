@@ -67,7 +67,7 @@ class AskClaude:
         self.__ask(self.SYSTEM, self.CLEAR_SPACE, self.space_tools.build(confirm))
 
     def sort_folder(self, confirm: Callable[[str, list[str]], bool]) -> None:
-        """A folder that did not answer is not sent, see .claude/recipes/domain-layer.md:66."""
+        """A folder that did not answer is not sent, see .claude/recipes/domain-layer.md:71."""
         folders, unreadable = self.folder_check.readable([self.settings_repository.fetch_one("assistant_sort_folder")])
 
         if not folders:

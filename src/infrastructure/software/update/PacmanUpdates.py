@@ -10,7 +10,7 @@ class PacmanUpdates(UpdateCatalogInterface):
     system's; pacman -Qu reads the system's, as last synchronised.
 
     Arch does not support updating part of a system, so whatever is selected, the whole
-    system is upgraded, see .claude/recipes/installed-software.md:81."""
+    system is upgraded, see .claude/recipes/installed-software.md:82."""
 
     SOURCE = "pacman"
     LINE = compile_pattern(r"^(\S+) (\S+) -> (\S+)")

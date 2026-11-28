@@ -6,7 +6,7 @@ from src.domain.entity.StaleDependency import StaleDependency
 class StaleDependencyCatalogInterface(ABC):
     """What one package manager says nothing needs any more. StaleDependencyRepository
     asks every catalog available on this system, see
-    .claude/recipes/installed-software.md:85."""
+    .claude/recipes/installed-software.md:86."""
 
     SOURCE = ""
 

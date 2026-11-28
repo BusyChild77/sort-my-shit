@@ -1,15 +1,19 @@
+from time import monotonic
 from tkinter import Tk, Frame, Menu, font as tk_font
 
+from src.application.component.SMSScrollableFrame import SMSScrollableFrame
 from src.application.component.SMSSidebar import SMSSidebar
-from src.application.service.EventManager import EventManager
 from src.application.service.FontProvider import FontProvider
 from src.application.service.IconProvider import IconProvider
+from src.application.service.MainThread import MainThread
 from src.application.service.Shortcut import Shortcut
 from src.application.service.TaglineProvider import TaglineProvider
+from src.application.service.TaskRunner import TaskRunner
 from src.application.service.ThemeProvider import ThemeProvider
 from src.application.service.UpdatePrompt import UpdatePrompt
 from src.application.service.Typography import Typography
 from src.application.view.SMSView import SMSView
+from src.domain.event.EventManagerInterface import EventManagerInterface
 from src.manager.ViewManager import ViewManager
 
 
@@ -18,7 +22,11 @@ class SMSRenderer:
 
     Below WINDOW_MINIMUM_WIDTH the toolbars and the two folder columns start fighting for
     room; the side bar takes its width out of the window, so it is counted in it.
-    NAVIGATION and ACTION_ENTRIES are described in .claude/recipes/application-layer.md:237.
+    NAVIGATION and ACTION_ENTRIES are described in .claude/recipes/application-layer.md:272.
+
+    Closing while an action runs cancels it and waits, CLOSE_GRACE_SECONDS at most, for it
+    to stop on the file in hand: a sort cut off in the middle of a copy leaves half a file
+    behind. Closing a second time does not wait.
     """
 
     WINDOW_SIZE = "1600x900"
@@ -27,6 +35,10 @@ class SMSRenderer:
     WINDOW_MINIMUM_HEIGHT = 700
 
     ACTION_ENTRIES = 11
+
+    CLOSE_GRACE_SECONDS = 10
+    CLOSE_POLL_MS = 100
+    CLOSING = "Closing once the action in hand stops..."
 
     NAVIGATION = [
         ("sort_files", "Sort files", "S"),
@@ -47,7 +59,9 @@ class SMSRenderer:
     def __init__(
         self,
         theme_provider: ThemeProvider,
-        event_manager: EventManager,
+        event_manager: EventManagerInterface,
+        main_thread: MainThread,
+        task_runner: TaskRunner,
         icon_provider: IconProvider,
         font_provider: FontProvider,
         tagline_provider: TaglineProvider,
@@ -55,21 +69,26 @@ class SMSRenderer:
     ):
         self.theme_provider = theme_provider
         self.event_manager = event_manager
+        self.main_thread = main_thread
+        self.task_runner = task_runner
         self.icon_provider = icon_provider
         self.font_provider = font_provider
         self.tagline_provider = tagline_provider
         self.update_prompt = update_prompt
         self.current_view_name = "sort_files"
+        self.closing = False
 
     def render(self, root: Tk, view_manager: ViewManager):
         """The font is registered before the families are read, see
         .claude/recipes/fonts.md:12, and the icon is applied to the dialogs as well, see
-        .claude/recipes/application-layer.md:175. The update check comes last, so its
+        .claude/recipes/application-layer.md:209. The update check comes last, so its
         prompt has a window to sit over rather than appearing on its own while the
-        interface is still being built."""
+        interface is still being built. The main thread is attached first: every view
+        hands its events back through it."""
         self.root = root
         self.view_manager = view_manager
 
+        self.main_thread.attach(root)
         self.font_provider.register()
 
         Typography.resolve_families(tk_font.families(root))
@@ -82,7 +101,9 @@ class SMSRenderer:
         root.rowconfigure(0, weight=1)
         root.columnconfigure(0, weight=1)
 
+        root.protocol("WM_DELETE_WINDOW", self.close)
         self.__bind_shortcuts()
+        self.__bind_scroll_wheel()
         self.event_manager.subscribe(ThemeProvider.THEME_CHANGED, self.reload)
 
         self.__render_chrome()
@@ -98,6 +119,23 @@ class SMSRenderer:
         self.view_manager.unmount()
         self.chrome.destroy()
         self.__render_chrome()
+
+    def close(self):
+        if self.closing or not self.task_runner.is_running():
+            self.root.destroy()
+            return
+
+        self.closing = True
+        self.task_runner.cancel()
+        self.event_manager.trigger("status", self.CLOSING)
+        self.__close_once_stopped(monotonic() + self.CLOSE_GRACE_SECONDS)
+
+    def __close_once_stopped(self, deadline: float):
+        if self.task_runner.is_running() and monotonic() < deadline:
+            self.root.after(self.CLOSE_POLL_MS, lambda: self.__close_once_stopped(deadline))
+            return
+
+        self.root.destroy()
 
     def change_view(self, name: str):
         self.current_view_name = name
@@ -142,7 +180,7 @@ class SMSRenderer:
         file_menu = Menu(menu, tearoff=0, background=theme.surface, foreground=theme.text)
         self.__add_navigation(file_menu, self.NAVIGATION[self.ACTION_ENTRIES:])
         file_menu.add_separator()
-        file_menu.add_command(label="Exit", command=self.root.destroy)
+        file_menu.add_command(label="Exit", command=self.close)
 
         actions_menu = Menu(menu, tearoff=0, background=theme.surface, foreground=theme.text)
         self.__add_navigation(actions_menu, self.NAVIGATION[:self.ACTION_ENTRIES])
@@ -171,6 +209,12 @@ class SMSRenderer:
                 Shortcut.sequence(shortcut),
                 lambda event, view_name=view_name: self.change_view(view_name),
             )
+
+    def __bind_scroll_wheel(self):
+        """Bound once for the whole application, dialogs included, and handed to the
+        scrolling area under the pointer, see .claude/recipes/application-layer.md:109."""
+        for sequence in SMSScrollableFrame.WHEEL_SEQUENCES:
+            self.root.bind_all(sequence, lambda event: SMSScrollableFrame.scroll_under_pointer(self.root, event))
 
     def __set_view(self, view: SMSView):
         self.view = view

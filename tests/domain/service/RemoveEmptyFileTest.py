@@ -1,7 +1,5 @@
 from unittest import TestCase
 from unittest.mock import Mock
-from pathlib import Path
-from os import path as os_path, remove as os_remove
 
 from src.domain.entity.FileInfo import FileInfo
 from src.domain.service.remove.RemoveEmptyFile import RemoveEmptyFile
@@ -13,13 +11,17 @@ from src.domain.task.CancellationInterface import CancellationInterface
 
 
 class RemoveEmptyFileTest(TestCase):
-    def setUp(self):
-        root_folder = (str(Path().resolve()) + "/tests/domain/service/RemoveEmptyFileTest")
+    """Against the repository's interface only: on_disk is what reading a file again
+    answers at removal time."""
 
-        self.file_info1 = self._create_file(root_folder + "/filetest.txt", "")
+    def setUp(self):
+        self.empty = FileInfo("/downloads/empty.txt", "empty.txt", 0, b"")
+        self.on_disk = {self.empty.full_path: self.empty}
 
         self.file_info_repository = Mock(FileInfoRepositoryInterface)
+        self.file_info_repository.fetch_one.side_effect = lambda path: self.on_disk.get(path)
         self.settings_repository = Mock(SettingsRepositoryInterface)
+        self.event_manager = Mock(EventManagerInterface)
 
         self.folder_check_mock = Mock(CheckFolder)
         self.folder_check_mock.readable.side_effect = lambda folders: (list(folders), [])
@@ -29,28 +31,22 @@ class RemoveEmptyFileTest(TestCase):
         self.cancellation_mock.is_cancelled.return_value = False
 
         self.remove_empty_file = RemoveEmptyFile(
-            Mock(EventManagerInterface),
+            self.event_manager,
             self.settings_repository,
             self.file_info_repository,
             self.folder_check_mock,
             self.cancellation_mock,
         )
 
-        super().setUp()
+    def test_given_a_file_still_empty_when_removing_empty_files_then_it_is_removed(self):
+        self.assertEqual(self.remove_empty_file.remove_empty_files([self.empty]), 0)
 
-    def tearDown(self):
-        if os_path.isfile(self.file_info1.full_path):
-            os_remove(self.file_info1.full_path)
-
-        super().tearDown()
-
-    def test_given_empty_file_when_removing_empty_files_then_empty_file_removed(self):
-        self.remove_empty_file.remove_empty_files([self.file_info1])
-        self.file_info_repository.remove_one.assert_called_with(self.file_info1.full_path)
+        self.file_info_repository.remove_one.assert_called_once_with(self.empty.full_path)
+        self.event_manager.trigger.assert_any_call("output", "Removed empty file /downloads/empty.txt")
 
     def test_given_several_folders_when_listing_empty_files_then_every_one_of_them_is_scanned(self):
         self.settings_repository.fetch_one.return_value = ["/downloads", "/desktop"]
-        self.file_info_repository.fetch_all_from_folder.side_effect = [[self.file_info1], []]
+        self.file_info_repository.fetch_all_from_folder.side_effect = [[self.empty], []]
 
         empty_files = self.remove_empty_file.list_empty_files()
 
@@ -58,7 +54,7 @@ class RemoveEmptyFileTest(TestCase):
             [call[0][0] for call in self.file_info_repository.fetch_all_from_folder.call_args_list],
             ["/downloads", "/desktop"],
         )
-        self.assertEqual(empty_files, [self.file_info1])
+        self.assertEqual(empty_files, [self.empty])
 
     def test_given_several_folders_when_listing_empty_files_then_empty_files_are_not_skipped_on_the_way_in(self):
         """fetch_all_from_folder drops empty files by default, which is precisely what
@@ -74,22 +70,35 @@ class RemoveEmptyFileTest(TestCase):
         """A cloud placeholder and a share that dropped mid read both report their real
         size and hand back no bytes. Believing the read alone deletes a file that has
         contents in it."""
-        placeholder = FileInfo(self.file_info1.full_path, "", 4096, b"")
         self.settings_repository.fetch_one.return_value = ["/downloads"]
-        self.file_info_repository.fetch_all_from_folder.return_value = [placeholder]
+        self.file_info_repository.fetch_all_from_folder.return_value = [FileInfo("/downloads/cloud.pdf", "cloud.pdf", 4096, b"")]
 
         self.assertEqual(self.remove_empty_file.list_empty_files(), [])
 
-    def test_given_a_file_that_read_back_nothing_but_has_a_size_when_removing_then_it_is_left_alone(self):
-        self.remove_empty_file.remove_empty_files([FileInfo(self.file_info1.full_path, "", 4096, b"")])
+    def test_given_a_file_that_reads_back_nothing_but_has_a_size_at_removal_when_removing_then_it_is_left_alone(self):
+        self.on_disk[self.empty.full_path] = FileInfo(self.empty.full_path, "empty.txt", 4096, b"")
+
+        self.remove_empty_file.remove_empty_files([self.empty])
 
         self.file_info_repository.remove_one.assert_not_called()
 
-    def test_given_a_file_filled_since_the_analysis_when_removing_then_it_is_left_alone(self):
-        with open(self.file_info1.full_path, "w") as file:
-            file.write("no longer empty")
+    def test_given_a_file_written_to_since_the_analysis_when_removing_then_it_is_kept(self):
+        """It was listed as empty minutes ago: what decides is what it holds now."""
+        self.on_disk[self.empty.full_path] = FileInfo(self.empty.full_path, "empty.txt", 15, b"no longer empty")
 
-        self.remove_empty_file.remove_empty_files([FileInfo(self.file_info1.full_path, "", 15, "no longer empty")])
+        self.assertEqual(self.remove_empty_file.remove_empty_files([self.empty]), 0)
+
+        self.file_info_repository.remove_one.assert_not_called()
+        self.event_manager.trigger.assert_any_call(
+            "output", "Kept /downloads/empty.txt, it was written to since the analysis"
+        )
+
+    def test_given_a_file_that_cannot_be_read_again_when_removing_then_it_is_left_alone(self):
+        """Gone, turned into a link, or on a share that dropped: nothing says it is still
+        empty."""
+        del self.on_disk[self.empty.full_path]
+
+        self.assertEqual(self.remove_empty_file.remove_empty_files([self.empty]), 0)
 
         self.file_info_repository.remove_one.assert_not_called()
 
@@ -108,26 +117,18 @@ class RemoveEmptyFileTest(TestCase):
     def test_given_a_cancelled_run_when_removing_empty_files_then_no_file_is_removed(self):
         self.cancellation_mock.is_cancelled.return_value = True
 
-        self.remove_empty_file.remove_empty_files([self.file_info1])
+        self.remove_empty_file.remove_empty_files([self.empty])
 
         self.file_info_repository.remove_one.assert_not_called()
 
-    def test_given_a_file_that_cannot_be_removed_when_removing_then_the_rest_is_still_removed(self):
-        second = self._create_file(os_path.dirname(self.file_info1.full_path) + "/other.txt", "")
+    def test_given_a_file_that_cannot_be_removed_when_removing_then_the_rest_is_still_removed_and_it_is_counted(self):
+        second = FileInfo("/downloads/other.txt", "other.txt", 0, b"")
+        self.on_disk[second.full_path] = second
         self.file_info_repository.remove_one.side_effect = [OSError("host is down"), None]
 
-        try:
-            self.remove_empty_file.remove_empty_files([self.file_info1, second])
+        self.assertEqual(self.remove_empty_file.remove_empty_files([self.empty, second]), 1)
 
-            self.assertEqual(
-                [call.args[0] for call in self.file_info_repository.remove_one.call_args_list],
-                [self.file_info1.full_path, second.full_path],
-            )
-        finally:
-            if os_path.isfile(second.full_path):
-                os_remove(second.full_path)
-
-    def _create_file(self, file_path, file_contents):
-        with open(file_path, "w") as file:
-            file.write(file_contents)
-        return FileInfo(file_path, "", len(file_contents), file_contents)
+        self.assertEqual(
+            [call.args[0] for call in self.file_info_repository.remove_one.call_args_list],
+            [self.empty.full_path, second.full_path],
+        )

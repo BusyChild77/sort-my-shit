@@ -4,6 +4,7 @@ from unittest.mock import Mock
 from src.domain.entity.SoftwareUpdate import SoftwareUpdate
 from src.domain.event.EventManagerInterface import EventManagerInterface
 from src.domain.repository.SoftwareUpdateRepositoryInterface import SoftwareUpdateRepositoryInterface
+from src.domain.service.batch.RunPerSource import RunPerSource
 from src.domain.service.list.ListSoftwareUpdate import ListSoftwareUpdate
 from src.domain.service.update.UpdateSoftware import UpdateSoftware
 from src.domain.task.CancellationInterface import CancellationInterface
@@ -18,7 +19,7 @@ class UpdateSoftwareTest(TestCase):
         self.cancellation.is_cancelled.return_value = False
 
         self.list_software_update = ListSoftwareUpdate(self.event_manager, self.repository)
-        self.update_software = UpdateSoftware(self.event_manager, self.repository, self.cancellation)
+        self.update_software = UpdateSoftware(self.repository, RunPerSource(self.event_manager, self.cancellation))
 
     def test_given_updates_from_several_managers_when_listing_then_they_are_grouped_by_manager_then_name(self):
         self.repository.fetch_all.return_value = [

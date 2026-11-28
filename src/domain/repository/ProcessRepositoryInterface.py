@@ -20,6 +20,6 @@ class ProcessRepositoryInterface(ABC):
     @abstractmethod
     def terminate(self, process: RunningProcess) -> bool:
         """Ask the process to end, then end it if it does not. False when it is still
-        running, and when the pid now belongs to another process: nothing is sent to
-        that one."""
+        running. True once it is gone, including when it ended on its own and its pid now
+        belongs to another process: nothing is sent to that one."""
         pass

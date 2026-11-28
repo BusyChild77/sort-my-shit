@@ -1,6 +1,6 @@
 from pathlib import Path
 from shutil import rmtree
-from time import sleep
+from threading import Event
 from unittest import TestCase
 from unittest.mock import patch
 
@@ -10,7 +10,7 @@ from src.infrastructure.repository.FileSystemRepository import FileSystemReposit
 
 class FileSystemRepositoryTest(TestCase):
     def setUp(self):
-        self.root_folder = str(Path().resolve() / "tests/infrastructure/repository/FileSystemRepositoryTest")
+        self.root_folder = str(Path(__file__).resolve().parent / "FileSystemRepositoryTest")
         rmtree(self.root_folder, ignore_errors=True)
 
         self.file_system_repository = FileSystemRepository()
@@ -47,8 +47,11 @@ class FileSystemRepositoryTest(TestCase):
         """A stat on a share whose server has gone does not fail, it blocks: a hard
         mounted NFS export waits for the server to come back. The deadline is what turns
         that freeze into an answer, and the answer is never "there is nothing in it"."""
+        server_back = Event()
+        self.addCleanup(server_back.set)
+
         with patch("src.infrastructure.repository.FileSystemRepository.os_path") as os_path_mock:
-            os_path_mock.isdir.side_effect = lambda folder_path: sleep(30)
+            os_path_mock.isdir.side_effect = lambda folder_path: server_back.wait()
 
             self.assertEqual(
                 self.file_system_repository.probe_folder("/mnt/nas", 0.1),

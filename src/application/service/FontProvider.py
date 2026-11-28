@@ -3,6 +3,8 @@ import sys
 
 from os import path as os_path
 
+from src.application.service.AssetPath import AssetPath
+
 
 class FontProvider:
     """Finds the title font shipped with the application and hands it to the system.
@@ -21,7 +23,6 @@ class FontProvider:
 
     FAMILIES = ("Monometric",)
     FONT_FILE = "title-font.otf"
-    BUNDLED_ASSETS = os_path.join("src", "application", "assets")
 
     WINDOWS_PRIVATE_FONT = 0x10
     MACOS_PROCESS_SCOPE = 1
@@ -37,14 +38,7 @@ class FontProvider:
         return self.registered
 
     def path(self) -> str:
-        """_MEIPASS only exists once PyInstaller has unpacked the bundle, so it is read
-        through getattr."""
-        bundle = getattr(sys, "_MEIPASS", None)
-
-        if bundle is not None:
-            return os_path.join(bundle, self.BUNDLED_ASSETS, self.FONT_FILE)
-
-        return os_path.join(self.__assets_directory(), self.FONT_FILE)
+        return AssetPath.of(self.FONT_FILE)
 
     def __register(self) -> bool:
         font = self.path()
@@ -91,6 +85,3 @@ class FontProvider:
         fontconfig.FcConfigAppFontAddFile.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
 
         return fontconfig.FcConfigAppFontAddFile(None, font.encode()) == 1
-
-    def __assets_directory(self) -> str:
-        return os_path.join(os_path.dirname(os_path.dirname(os_path.abspath(__file__))), "assets")

@@ -4,27 +4,23 @@ from src.domain.entity.SortOperation import SortOperation
 from src.domain.event.EventManagerInterface import EventManagerInterface
 from src.domain.repository.FileSystemRepositoryInterface import FileSystemRepositoryInterface
 from src.domain.repository.SettingsRepositoryInterface import SettingsRepositoryInterface
-from src.domain.service.sort.PlanSort import PlanSort
 from src.domain.task.CancellationInterface import CancellationInterface
 
 
 class SortFile:
+    """Carries out a plan PlanSort drew, see .claude/recipes/domain-layer.md:31."""
+
     def __init__(
         self,
         event_manager: EventManagerInterface,
         settings_repository: SettingsRepositoryInterface,
         file_system_repository: FileSystemRepositoryInterface,
-        sort_planner: PlanSort,
         cancellation: CancellationInterface,
     ):
         self.event_manager = event_manager
         self.settings_repository = settings_repository
         self.file_system_repository = file_system_repository
-        self.sort_planner = sort_planner
         self.cancellation = cancellation
-
-    def plan_sort(self) -> list[SortOperation]:
-        return self.sort_planner.plan()
 
     def sort(self, operations: list[SortOperation]) -> None:
         keep_original_files = self.settings_repository.fetch_one("keep_original_files")
@@ -39,9 +35,10 @@ class SortFile:
         self.__report(failures)
 
     def move(self, operations: list[SortOperation]) -> int | None:
-        """How many files could not be moved, None when cancelled. Moves, whatever the sort settings say, and leaves the source folders alone:
-        a folder sorted in place would only gain a copy of each file inside itself, and
-        its source folders are not the ones the settings list."""
+        """How many files could not be moved, None when cancelled. Moves, whatever the
+        sort settings say, and leaves the source folders alone: a folder sorted in place
+        would only gain a copy of each file inside itself, and its source folders are
+        not the ones the settings list."""
         failures = self.__transfer_all(operations, False)
 
         if failures is not None:

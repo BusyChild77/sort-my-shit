@@ -9,7 +9,7 @@ from src.infrastructure.software.CommandRunner import CommandRunner
 
 class CommandRunnerTest(TestCase):
     def setUp(self):
-        self.root_folder = Path().resolve() / "tests/infrastructure/software/CommandRunnerTest"
+        self.root_folder = Path(__file__).resolve().parent / "CommandRunnerTest"
         rmtree(self.root_folder, ignore_errors=True)
         self.root_folder.mkdir(parents=True)
 

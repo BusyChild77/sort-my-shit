@@ -12,6 +12,7 @@ python3 -m venv .virtual && . .virtual/bin/activate   # first time only
 pip install -r requirements.txt
 python3 Main.py                                       # run the app
 python3 -m unittest --failfast --verbose ./tests/bootstrap.py   # run the tests
+python3 -m unittest --verbose ./tests/benchmark/bootstrap.py    # benchmark the interface (xvfb-run with no display)
 flake8 . --max-line-length=160 --max-complexity=10    # lint (CI runs this)
 sh compile.sh                                         # build a single executable
 ```
@@ -31,7 +32,7 @@ src/domain/          pure business logic, no tkinter, no os/shutil, no I/O
   event/             EventManagerInterface
   task/              CancellationInterface
   repository/        interfaces the outer layers implement
-  service/           the actual behaviour (assist/, compare/, folder/, kill/, list/, remove/, sort/, update/)
+  service/           the actual behaviour (assist/, batch/, compare/, folder/, kill/, list/, remove/, sort/, update/)
 src/infrastructure/  the outside world: disk access, JSON settings, log file, package managers, processes, Claude
   repository/        implementations of the domain repository interfaces
   logger/            LogFileLogger
@@ -41,11 +42,11 @@ src/infrastructure/  the outside world: disk access, JSON settings, log file, pa
 src/application/     everything tkinter
   assets/            the icon, in the three formats the platforms want
   component/         reusable widgets, all prefixed SMS
-  view/              one screen each, subclasses of SMSView
-  service/           EventManager, EventBridge, TaskRunner, ThemeProvider, IconProvider, Typography, Pagination, Shortcut, SMSRenderer, UpdatePrompt,
-                     WorkerConfirmation, Elapsed, ByteSize
+  view/              one screen each, subclasses of SMSView, most through SMSAnalysisView or SMSSelectionView
+  service/           EventManager, EventBridge, MainThread, TaskRunner, ThemeProvider, IconProvider, AssetPath, Typography, Pagination, Shortcut,
+                     SMSRenderer, UpdatePrompt, WorkerConfirmation, Elapsed, ByteSize
 src/manager/         ViewManager
-tests/               mirrors src/, one <ClassName>Test.py per class
+tests/               mirrors src/, one <ClassName>Test.py per class; benchmark/ times the interface under load
 .claude/recipes/     the detail behind each area, read on demand — see below
 ```
 
@@ -74,6 +75,11 @@ Layer rules, in order of importance:
   never by printing.
 - flake8 with `--max-line-length=160`; keep functions under a complexity of 10.
 - Commits follow conventional commits: `type(scope): description`.
+- **Benchmark before every release.** Every push to `main` ships one unless its subject
+  says `[skip release]`, so before pushing there run the benchmark on a desktop session and
+  check every step is within its budget, and not several times slower than the last run:
+  see [benchmark.md](.claude/recipes/benchmark.md). CI runs it too, but a runner has no
+  input method server, and the slowest bug this app had only showed on a real desktop.
 
 ## Recipes
 
@@ -86,6 +92,7 @@ always applies; **read the recipe for the area you are about to touch** before c
 | [application-layer.md](.claude/recipes/application-layer.md) | touching `src/application/` — views, components, the worker every action runs in, paging, theming, the side bar and the window chrome |
 | [infrastructure-layer.md](.claude/recipes/infrastructure-layer.md) | touching `src/infrastructure/` — what each repository is allowed to do, and `RunDirectory` |
 | [testing.md](.claude/recipes/testing.md) | writing or changing a test — the coverage that is not negotiable, the naming, and `tests/bootstrap.py` |
+| [benchmark.md](.claude/recipes/benchmark.md) | releasing, or changing anything that draws, lists, reports progress or closes — what the benchmark drives, its budgets, and running it before a release |
 | [settings.md](.claude/recipes/settings.md) | adding, renaming or reshaping a setting — migration is what keeps users from losing their configuration |
 | [non-local-folders.md](.claude/recipes/non-local-folders.md) | anything to do with cloud drives, network shares, mapped drives or WSL paths |
 | [installed-software.md](.claude/recipes/installed-software.md) | touching unused software, updates, stale dependencies or `src/infrastructure/software/` — what each platform can date, why software nothing can date is never listed as unused, and why a removal refuses rather than cascades |

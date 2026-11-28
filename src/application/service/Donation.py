@@ -5,7 +5,7 @@ class Donation:
     GitHub reads that file for the Sponsor button, the Settings screen reads this class,
     and DonationTest holds the two together: a handle changed in one place and not the
     other sends half the users to a page that is not the author's. PATREON_URL is the
-    second door, see .claude/recipes/application-layer.md:202.
+    second door, see .claude/recipes/application-layer.md:236.
     """
 
     HANDLE = "busychild77"

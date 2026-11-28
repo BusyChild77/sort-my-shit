@@ -39,7 +39,7 @@ class PlanSort:
 
     def plan(self) -> list[SortOperation]:
         """Nothing is planned when the destination cannot be reached, see
-        .claude/recipes/domain-layer.md:74."""
+        .claude/recipes/domain-layer.md:80."""
         settings = self.settings_repository.fetch_all()
         destination_folder = os_path.abspath(settings["destination_folder"])
 
@@ -100,7 +100,7 @@ class PlanSort:
 
     def __category(self, file_path: str, sort_pictures_by_size: bool) -> str:
         """A picture whose size cannot be read stays in the pictures folder itself, see
-        .claude/recipes/domain-layer.md:48."""
+        .claude/recipes/domain-layer.md:53."""
         category = self.category_resolver.resolve(file_path)
 
         if category != ResolveCategory.PICTURES or not sort_pictures_by_size:

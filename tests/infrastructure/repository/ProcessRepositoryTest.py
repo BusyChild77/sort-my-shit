@@ -34,11 +34,11 @@ class ProcessRepositoryTest(TestCase):
 
     def test_given_a_pid_now_held_by_another_process_when_terminating_then_that_process_is_left_alone(self):
         """A pid handed to a new process since it was listed is not the process the
-        user picked."""
+        user picked. That one has ended already, which is what was asked for."""
         listed = self.__child()
         earlier = RunningProcess(listed.pid, listed.name, listed.username, listed.memory, 0, listed.created - 100, 1)
 
-        self.repository.terminate(earlier)
+        self.assertTrue(self.repository.terminate(earlier))
 
         self.assertIsNone(self.child.poll())
 

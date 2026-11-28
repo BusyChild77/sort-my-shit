@@ -1,15 +1,16 @@
-from tkinter import StringVar, constants as tk_constants
+from tkinter import StringVar
 
 from src.application.component.SMSInputWithLabel import SMSInputWithLabel
 from src.application.component.SMSTextBox import SMSTextBox
-from src.application.service.EventManager import EventManager
+from src.application.service.MainThread import MainThread
 from src.application.service.TaskRunner import TaskRunner
 from src.application.service.ThemeProvider import ThemeProvider
 from src.application.service.Typography import Typography
 from src.application.service.WorkerConfirmation import WorkerConfirmation
 from src.application.view.SMSView import SMSView
+from src.domain.event.EventManagerInterface import EventManagerInterface
+from src.domain.repository.SettingsRepositoryInterface import SettingsRepositoryInterface
 from src.domain.service.assist.AskClaude import AskClaude
-from src.infrastructure.repository.SettingsRepository import SettingsRepository
 
 
 class ClaudeView(SMSView):
@@ -27,16 +28,19 @@ class ClaudeView(SMSView):
         self,
         container,
         theme_provider: ThemeProvider,
-        settings_repository: SettingsRepository,
+        settings_repository: SettingsRepositoryInterface,
         ask_claude: AskClaude,
-        event_manager: EventManager,
+        worker_confirmation: WorkerConfirmation,
+        event_manager: EventManagerInterface,
+        main_thread: MainThread,
         task_runner: TaskRunner,
     ):
         self.settings_repository = settings_repository
         self.ask_claude = ask_claude
+        self.worker_confirmation = worker_confirmation
         self.answer = None
 
-        super().__init__(container, theme_provider, event_manager, task_runner)
+        super().__init__(container, theme_provider, event_manager, main_thread, task_runner)
 
         self.create_view()
 
@@ -62,7 +66,7 @@ class ClaudeView(SMSView):
         self.answer.grid(row=self.ROW_BODY, column=0, sticky="nsew")
 
         self.render_status()
-        self.subscribe("assistant", self.__write)
+        self.subscribe("assistant", self.answer.append)
 
     def __create_folder_field(self, toolbar) -> SMSInputWithLabel:
         folder = StringVar(self, value=self.settings_repository.fetch_one("assistant_sort_folder"))
@@ -83,22 +87,11 @@ class ClaudeView(SMSView):
         """The previous answer stays on screen when another action is still running and
         this request is turned down."""
         if not self.task_runner.is_running():
-            self.__clear()
-            self.__write(f"› {prompt}\n\n")
+            self.answer.clear()
+            self.answer.append(f"› {prompt}\n\n")
 
         self.run_in_background(lambda: request(self.__confirm), lambda result: None)
 
     def __confirm(self, question: str, details: list[str]) -> bool:
         """Called from the worker the conversation runs in."""
-        return WorkerConfirmation.ask(self, self.theme, self.TITLE, question, details)
-
-    def __write(self, text: str):
-        self.answer.config(state=tk_constants.NORMAL)
-        self.answer.insert(tk_constants.END, text)
-        self.answer.see(tk_constants.END)
-        self.answer.config(state=tk_constants.DISABLED)
-
-    def __clear(self):
-        self.answer.config(state=tk_constants.NORMAL)
-        self.answer.delete("1.0", tk_constants.END)
-        self.answer.config(state=tk_constants.DISABLED)
+        return self.worker_confirmation.ask(self, self.theme, self.TITLE, question, details)

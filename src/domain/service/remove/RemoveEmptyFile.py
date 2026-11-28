@@ -1,5 +1,3 @@
-from os import path as os_path
-
 from src.domain.entity.FileInfo import FileInfo
 from src.domain.event.EventManagerInterface import EventManagerInterface
 from src.domain.repository.SettingsRepositoryInterface import SettingsRepositoryInterface
@@ -23,28 +21,23 @@ class RemoveEmptyFile:
         self.folder_check = folder_check
         self.cancellation = cancellation
 
-    def list_empty_files(self):
+    def list_empty_files(self) -> list[FileInfo]:
         self.event_manager.trigger("status", "Fetching files")
 
         folders, unreadable = self.folder_check.readable(
             self.settings_repository.fetch_one("remove_duplicates_folders")
         )
 
-        all_files = []
-
-        for folder in folders:
-            all_files += self.file_info_repository.fetch_all_from_folder(folder, skip_empty_files=False)
-
         empty_files = []
 
-        file: FileInfo
-        for file in all_files:
-            if self.cancellation.is_cancelled():
-                self.event_manager.trigger("status", "Analysis cancelled")
-                return empty_files
+        for folder in folders:
+            for file in self.file_info_repository.fetch_all_from_folder(folder, skip_empty_files=False):
+                if self.cancellation.is_cancelled():
+                    self.event_manager.trigger("status", "Analysis cancelled")
+                    return empty_files
 
-            if self.__is_certainly_empty(file):
-                empty_files.append(file)
+                if self.__is_certainly_empty(file):
+                    empty_files.append(file)
 
         self.event_manager.trigger(
             "status",
@@ -53,7 +46,8 @@ class RemoveEmptyFile:
 
         return empty_files
 
-    def remove_empty_files(self, empty_files: list[FileInfo]):
+    def remove_empty_files(self, empty_files: list[FileInfo]) -> int:
+        """How many files could not be removed."""
         self.event_manager.trigger("status", "Removing empty files")
 
         failures = 0
@@ -61,7 +55,7 @@ class RemoveEmptyFile:
         for file in empty_files:
             if self.cancellation.is_cancelled():
                 self.event_manager.trigger("status", "Empty file removal cancelled")
-                return
+                return failures
 
             if not self.__remove(file):
                 failures += 1
@@ -71,9 +65,19 @@ class RemoveEmptyFile:
             "Done" if failures == 0 else f"Done, {failures} file(s) could not be removed"
         )
 
+        return failures
+
     def __remove(self, file: FileInfo) -> bool:
-        """Checks the file is empty a second time, see .claude/recipes/domain-layer.md:91."""
-        if not self.__is_certainly_empty(file):
+        """False when the file could not be removed. It is read again first, see
+        .claude/recipes/domain-layer.md:99: listed minutes ago, it may have been written
+        to since, and then it is kept. One gone meanwhile has nothing left to remove."""
+        current = self.file_info_repository.fetch_one(file.full_path)
+
+        if current is None:
+            return True
+
+        if not self.__is_certainly_empty(current):
+            self.event_manager.trigger("output", f"Kept {file.full_path}, it was written to since the analysis")
             return True
 
         try:
@@ -95,7 +99,4 @@ class RemoveEmptyFile:
         dropped mid read, report their real size and also read back nothing. Believing
         the read on its own is what deletes a file that had contents in it.
         """
-        if not os_path.isfile(file.full_path):
-            return False
-
         return file.size == 0 and file.partial_contents is not None and len(file.partial_contents) == 0

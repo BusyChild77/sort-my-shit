@@ -1,6 +1,6 @@
 from src.domain.entity.Theme import Theme
-from src.infrastructure.repository.SettingsRepository import SettingsRepository
-from src.application.service.EventManager import EventManager
+from src.domain.event.EventManagerInterface import EventManagerInterface
+from src.domain.repository.SettingsRepositoryInterface import SettingsRepositoryInterface
 
 
 class ThemeProvider:
@@ -10,8 +10,8 @@ class ThemeProvider:
 
     def __init__(
         self,
-        settings_repository: SettingsRepository,
-        event_manager: EventManager,
+        settings_repository: SettingsRepositoryInterface,
+        event_manager: EventManagerInterface,
     ):
         self.settings_repository = settings_repository
         self.event_manager = event_manager

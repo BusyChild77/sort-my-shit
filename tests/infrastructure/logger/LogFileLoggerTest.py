@@ -3,25 +3,25 @@ from shutil import rmtree
 from unittest import TestCase
 from unittest.mock import Mock
 
-from src.application.service.EventManager import EventManager
+from src.domain.event.EventManagerInterface import EventManagerInterface
+from src.domain.repository.SettingsRepositoryInterface import SettingsRepositoryInterface
+from src.infrastructure.RunDirectory import RunDirectory
 from src.infrastructure.logger.LogFileLogger import LogFileLogger
-from src.infrastructure.repository.SettingsRepository import SettingsRepository
 
 
 class LogFileLoggerTest(TestCase):
     KILOBYTE_IN_MEGABYTES = 1 / 1024
 
     def setUp(self):
-        self.root_folder = Path().resolve() / "tests/infrastructure/logger/LogFileLoggerTest"
+        self.root_folder = Path(__file__).resolve().parent / "LogFileLoggerTest"
         rmtree(self.root_folder, ignore_errors=True)
         self.root_folder.mkdir(parents=True)
 
         self.settings = {"log_output_in_file": True, "log_max_size_mb": self.KILOBYTE_IN_MEGABYTES}
-        settings_repository = Mock(SettingsRepository)
+        settings_repository = Mock(SettingsRepositoryInterface)
         settings_repository.fetch_one.side_effect = lambda name: self.settings[name]
-        settings_repository.runDir = str(self.root_folder)
 
-        self.logger = LogFileLogger(Mock(EventManager), settings_repository)
+        self.logger = LogFileLogger(Mock(EventManagerInterface), settings_repository, RunDirectory.at(str(self.root_folder)))
         self.log_file = self.root_folder / "log" / "log.txt"
 
     def tearDown(self):
@@ -63,5 +63,18 @@ class LogFileLoggerTest(TestCase):
 
         self.assertFalse(self.log_file.exists())
 
+    def test_given_a_file_name_that_is_not_valid_utf8_when_logging_then_it_is_written_escaped_rather_than_refused(self):
+        """Linux hands such a name over with surrogates in it, and encoding those
+        raised in the middle of the scan that reported it."""
+        self.logger.log_in_file("Skipping symlink /home/caf\udce9.txt")
+
+        self.assertTrue(self.__lines()[0].endswith("Skipping symlink /home/caf\\udce9.txt"))
+
+    def test_given_a_log_that_cannot_be_written_when_logging_then_the_action_reporting_it_carries_on(self):
+        self.log_file.parent.mkdir()
+        self.log_file.mkdir()
+
+        self.logger.log_in_file("line")
+
     def __lines(self) -> list[str]:
-        return self.log_file.read_text().splitlines()
+        return self.log_file.read_text(encoding="utf-8").splitlines()

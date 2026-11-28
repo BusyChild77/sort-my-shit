@@ -2,9 +2,10 @@ from datetime import datetime
 from os import path as os_path, makedirs as os_makedirs, replace as os_replace
 from threading import Lock
 
-from src.application.service.EventManager import EventManager
 from src.domain.entity.Settings import Settings
-from src.infrastructure.repository.SettingsRepository import SettingsRepository
+from src.domain.event.EventManagerInterface import EventManagerInterface
+from src.domain.repository.SettingsRepositoryInterface import SettingsRepositoryInterface
+from src.infrastructure.RunDirectory import RunDirectory
 
 
 class LogFileLogger:
@@ -14,18 +15,26 @@ class LogFileLogger:
     Once the file grows past the limit it is cut back to TRIM_RATIO of it rather than to
     the limit itself: trimming to the exact limit would rewrite the whole file again on
     the very next line, and a duplicate scan reports a line per file it reads.
+
+    Logging is the record of an action, never a reason for it to stop: a line that
+    cannot be written is dropped. Lines are written as UTF-8 whatever the platform's own
+    encoding, and a file name that is not valid UTF-8 is escaped rather than refused.
     """
 
     BYTES_PER_MEGABYTE = 1024 * 1024
     TRIM_RATIO = 0.75
+    FOLDER = "log"
+    FILE_NAME = "log.txt"
 
     def __init__(
         self,
-        event_manager: EventManager,
-        settings_repository: SettingsRepository,
+        event_manager: EventManagerInterface,
+        settings_repository: SettingsRepositoryInterface,
+        run_directory: RunDirectory,
     ):
         self.event_manager = event_manager
         self.settings_repository = settings_repository
+        self.run_directory = run_directory
         self.lock = Lock()
 
     def activate_logging(self):
@@ -38,20 +47,37 @@ class LogFileLogger:
         if not self.settings_repository.fetch_one("log_output_in_file"):
             return
 
-        log_dir = os_path.join(self.settings_repository.runDir, "log")
-        log_file = os_path.join(log_dir, "log.txt")
         timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
+        line = f"[{timestamp}] {log_message}\n".encode("utf-8", errors="backslashreplace")
 
         with self.lock:
-            os_makedirs(log_dir, exist_ok=True)
+            try:
+                self.__write(line)
+            except OSError:
+                return
 
-            with open(log_file, "a") as file:
-                file.write(f"[{timestamp}] {log_message}\n")
+    def __write(self, line: bytes):
+        """The size is the position the line was written up to, so no stat is needed to
+        know when to trim. The folder is only created when the file turns out to have
+        none."""
+        log_file = os_path.join(self.run_directory.path(), self.FOLDER, self.FILE_NAME)
 
-            limit = self.__limit()
+        try:
+            size = self.__append(log_file, line)
+        except FileNotFoundError:
+            os_makedirs(os_path.dirname(log_file), exist_ok=True)
+            size = self.__append(log_file, line)
 
-            if os_path.getsize(log_file) > limit:
-                self.__trim(log_file, int(limit * self.TRIM_RATIO))
+        limit = self.__limit()
+
+        if size > limit:
+            self.__trim(log_file, int(limit * self.TRIM_RATIO))
+
+    @staticmethod
+    def __append(log_file: str, line: bytes) -> int:
+        with open(log_file, "ab") as file:
+            file.write(line)
+            return file.tell()
 
     def __limit(self) -> int:
         """A limit that is not a positive number falls back to the default."""

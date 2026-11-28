@@ -4,6 +4,7 @@ from unittest.mock import Mock
 from src.domain.entity.InstalledSoftware import InstalledSoftware
 from src.domain.event.EventManagerInterface import EventManagerInterface
 from src.domain.repository.InstalledSoftwareRepositoryInterface import InstalledSoftwareRepositoryInterface
+from src.domain.service.batch.RunPerSource import RunPerSource
 from src.domain.service.remove.RemoveSoftware import RemoveSoftware
 from src.domain.task.CancellationInterface import CancellationInterface
 
@@ -16,7 +17,7 @@ class RemoveSoftwareTest(TestCase):
         self.cancellation = Mock(CancellationInterface)
         self.cancellation.is_cancelled.return_value = False
 
-        self.remove_software = RemoveSoftware(self.event_manager, self.repository, self.cancellation)
+        self.remove_software = RemoveSoftware(self.repository, RunPerSource(self.event_manager, self.cancellation))
 
     def test_given_software_from_several_sources_when_removing_then_each_source_is_asked_once_for_its_own(self):
         gimp, vlc, babl = self.__software("gimp", "dpkg"), self.__software("vlc", "Flatpak"), self.__software("babl", "dpkg")

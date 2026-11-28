@@ -7,6 +7,7 @@ from typing import Callable
 from src.domain.entity.AssistantTool import AssistantTool
 from src.domain.entity.SortOperation import SortOperation
 from src.domain.repository.FileSystemRepositoryInterface import FileSystemRepositoryInterface
+from src.domain.service.assist.ToolArguments import ToolArguments
 from src.domain.service.sort.ResolveCategory import ResolveCategory
 from src.domain.service.sort.ResolveDestinationPath import ResolveDestinationPath
 from src.domain.service.sort.SortFile import SortFile
@@ -24,7 +25,6 @@ class FolderSortTools:
     LISTED_LIMIT = 1000
     DETAILS_LIMIT = 40
 
-    NO_ARGUMENTS = {"type": "object", "properties": {}, "additionalProperties": False}
     MOVES = {
         "type": "object",
         "properties": {
@@ -69,7 +69,7 @@ class FolderSortTools:
                 "list_folder",
                 "List the files directly inside the folder to sort, with the category the app gives each by its "
                 "extension, and the folders already inside it.",
-                self.NO_ARGUMENTS,
+                ToolArguments.NONE,
                 partial(self.__list, folder, listed),
             ),
             AssistantTool(

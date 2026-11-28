@@ -1,8 +1,13 @@
+from functools import cached_property
+
+
 class Theme:
     """Semantic interface colors, persisted under the "theme" user setting.
 
     Only the colors listed in EDITABLE_COLORS are stored; every other shade
-    used by the interface is derived from them so a palette stays coherent.
+    used by the interface is derived from them so a palette stays coherent. A theme is
+    never changed once made -- ThemeProvider makes a new one -- so each shade is
+    worked out once rather than on every widget that asks for it.
 
     The Poo preset's accent is the gold the icon is drawn in, read out of the artwork
     itself: the one preset wearing the application's own colors.
@@ -83,27 +88,27 @@ class Theme:
         self.accent = palette["accent"]
         self.text = palette["text"]
 
-    @property
+    @cached_property
     def border(self) -> str:
         return self.mix(self.surface, self.text, 0.18)
 
-    @property
+    @cached_property
     def muted(self) -> str:
         return self.mix(self.text, self.background, 0.40)
 
-    @property
+    @cached_property
     def surface_hover(self) -> str:
         return self.mix(self.surface, self.text, 0.12)
 
-    @property
+    @cached_property
     def elevated_hover(self) -> str:
         return self.mix(self.elevated, self.text, 0.08)
 
-    @property
+    @cached_property
     def accent_hover(self) -> str:
         return self.mix(self.accent, self.text, 0.22)
 
-    @property
+    @cached_property
     def on_accent(self) -> str:
         return "#10141A" if self.is_light(self.accent) else "#FFFFFF"
 

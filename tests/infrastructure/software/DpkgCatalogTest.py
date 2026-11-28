@@ -12,7 +12,7 @@ from src.infrastructure.software.LastAccess import LastAccess
 
 class DpkgCatalogTest(TestCase):
     def setUp(self):
-        self.root_folder = str(Path().resolve() / "tests/infrastructure/software/DpkgCatalogTest")
+        self.root_folder = str(Path(__file__).resolve().parent / "DpkgCatalogTest")
         rmtree(self.root_folder, ignore_errors=True)
         Path(self.root_folder, "info").mkdir(parents=True, exist_ok=True)
 

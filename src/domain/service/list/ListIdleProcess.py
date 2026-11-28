@@ -8,7 +8,7 @@ from src.domain.task.CancellationInterface import CancellationInterface
 
 class ListIdleProcess:
     """The processes of this user that did nothing while they were watched, most memory
-    first, see .claude/recipes/domain-layer.md:138.
+    first, see .claude/recipes/domain-layer.md:150.
 
     PROTECTED_NAMES are what a desktop session stands on: ending one logs the user out,
     takes the sound or the windows with it, or is refused anyway. They are compared in

@@ -1,13 +1,14 @@
 from threading import Thread
 
 from src.application.component.SMSMessageDialog import SMSMessageDialog
-from src.application.service.EventManager import EventManager
+from src.application.service.MainThread import MainThread
 from src.application.service.ThemeProvider import ThemeProvider
 from src.domain.entity.Version import Version
+from src.domain.event.EventManagerInterface import EventManagerInterface
 from src.domain.repository.InstallationRepositoryInterface import InstallationRepositoryInterface
+from src.domain.repository.SettingsRepositoryInterface import SettingsRepositoryInterface
 from src.domain.service.update.ApplyUpdate import ApplyUpdate
 from src.domain.service.update.CheckForUpdate import CheckForUpdate
-from src.infrastructure.repository.SettingsRepository import SettingsRepository
 
 
 class UpdatePrompt:
@@ -15,7 +16,7 @@ class UpdatePrompt:
 
     Tk is single threaded and a network call is not instant, so the lookup and the
     download run in a worker and everything touching a widget is handed back through
-    widget.after(). Nothing is ever replaced without the user saying yes.
+    MainThread. Nothing is ever replaced without the user saying yes.
     """
 
     STARTUP_DELAY_IN_MS = 1500
@@ -31,9 +32,10 @@ class UpdatePrompt:
         check_for_update: CheckForUpdate,
         apply_update: ApplyUpdate,
         installation_repository: InstallationRepositoryInterface,
-        settings_repository: SettingsRepository,
-        event_manager: EventManager,
+        settings_repository: SettingsRepositoryInterface,
+        event_manager: EventManagerInterface,
         theme_provider: ThemeProvider,
+        main_thread: MainThread,
     ):
         """The theme is read when a dialog opens rather than kept: it may have been
         changed since."""
@@ -43,6 +45,7 @@ class UpdatePrompt:
         self.installation_repository = installation_repository
         self.settings_repository = settings_repository
         self.event_manager = event_manager
+        self.main_thread = main_thread
         self.busy = False
 
     def check_on_startup(self, widget):
@@ -65,7 +68,7 @@ class UpdatePrompt:
 
     def __looked(self, widget, announce):
         outcome, release = self.check_for_update.look()
-        widget.after(0, lambda: self.__offer(widget, announce, outcome, release))
+        self.main_thread.call(self.__offer, widget, announce, outcome, release)
 
     def __offer(self, widget, announce, outcome, release):
         self.busy = False
@@ -88,15 +91,15 @@ class UpdatePrompt:
         Thread(target=lambda: self.__applied(widget, announce, release), daemon=True).start()
 
     def __applied(self, widget, announce, release):
-        """The failure is bound as a default argument: Python unbinds the name at the end
-        of the except block, so a lambda closing over it would fire on nothing."""
+        """The failure is handed over as an argument: Python unbinds the name at the end
+        of the except block."""
         try:
             outcome = self.apply_update.apply(release)
         except OSError as failure:
-            widget.after(0, lambda error=failure: self.__failed(widget, announce, error))
+            self.main_thread.call(self.__failed, widget, announce, failure)
             return
 
-        widget.after(0, lambda: self.__installed(widget, announce, outcome, release))
+        self.main_thread.call(self.__installed, widget, announce, outcome, release)
 
     def __installed(self, widget, announce, outcome, release):
         self.busy = False

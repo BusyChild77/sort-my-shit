@@ -23,8 +23,10 @@ class RemoveEmptyFolderTest(TestCase):
         self.cancellation_mock = Mock(CancellationInterface)
         self.cancellation_mock.is_cancelled.return_value = False
 
+        self.event_manager = Mock(EventManagerInterface)
+
         self.empty_folder_remover = RemoveEmptyFolder(
-            Mock(EventManagerInterface),
+            self.event_manager,
             self.settings_repository_mock,
             self.file_system_repository_mock,
             self.folder_check_mock,
@@ -51,12 +53,19 @@ class RemoveEmptyFolderTest(TestCase):
         )
 
     def test_given_empty_folders_when_removing_them_then_every_one_is_deleted(self):
-        self.empty_folder_remover.remove_empty_folders(["/downloads/empty", "/downloads/other"])
+        self.assertEqual(self.empty_folder_remover.remove_empty_folders(["/downloads/empty", "/downloads/other"]), 0)
 
         self.assertEqual(
             [call.args[0] for call in self.file_system_repository_mock.remove_folder.call_args_list],
             ["/downloads/empty", "/downloads/other"],
         )
+
+    def test_given_an_empty_folder_deleted_when_removing_then_it_goes_on_record(self):
+        """It went out on an event nothing listened to, so the console and the log never
+        said which folders were deleted."""
+        self.empty_folder_remover.remove_empty_folders(["/downloads/empty"])
+
+        self.event_manager.trigger.assert_any_call("output", "Deleted empty directory /downloads/empty")
 
     def test_given_an_unreadable_folder_when_listing_empty_folders_then_it_is_not_walked(self):
         """A share that has gone reports nothing, and nothing is what an empty folder

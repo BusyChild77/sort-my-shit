@@ -17,10 +17,30 @@ class RunDirectory:
       and the settings go to their own configuration folder instead.
 
     MACOS_BUNDLE_DEPTH counts SortMyShit.app/Contents/MacOS/SortMyShit.
+
+    SettingsRepository and LogFileLogger are given the one instance and ask it for
+    path(), resolved the first time it is asked for. at() hands back one that already
+    knows its folder, for a run that must not touch the user's own settings.
     """
 
     APPLICATION_NAME = "SortMyShit"
     MACOS_BUNDLE_DEPTH = 3
+
+    def __init__(self):
+        self.folder = None
+
+    @classmethod
+    def at(cls, folder: str) -> "RunDirectory":
+        run_directory = cls()
+        run_directory.folder = folder
+
+        return run_directory
+
+    def path(self) -> str:
+        if self.folder is None:
+            self.folder = self.resolve()
+
+        return self.folder
 
     @classmethod
     def resolve(cls) -> str:

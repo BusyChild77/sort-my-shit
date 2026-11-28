@@ -8,7 +8,7 @@ from src.infrastructure.repository.ImageRepository import ImageRepository
 
 class ImageRepositoryTest(TestCase):
     def setUp(self):
-        self.root_folder = Path().resolve() / "tests/infrastructure/repository/ImageRepositoryTest"
+        self.root_folder = Path(__file__).resolve().parent / "ImageRepositoryTest"
         rmtree(self.root_folder, ignore_errors=True)
         self.root_folder.mkdir(parents=True)
 

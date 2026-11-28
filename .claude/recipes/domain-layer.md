@@ -7,7 +7,9 @@ anything else in the project.
 
 - **No `tkinter`, no `os`/`shutil`/`open` for anything that touches user files.** Reading
   and writing goes through `FileSystemRepositoryInterface` (folders, moves, copies) or
-  `FileInfoRepositoryInterface` (file contents). `os.path` is fine for pure path maths.
+  `FileInfoRepositoryInterface` (file contents). `os.path` is fine for pure path maths —
+  `isfile`, `getsize` and their like are not maths but a stat on the disk, and go through
+  a repository too.
 - Depend on the interfaces in `repository/` and `event/`, never on a class from
   `src/infrastructure` or `src/application`. That is what makes these services testable
   with a `Mock(SomeRepositoryInterface)`.
@@ -21,8 +23,10 @@ anything else in the project.
 - `event/` — the `EventManagerInterface` used to report progress.
 - `task/` — the `CancellationInterface` a long run is stopped through.
 - `repository/` — the interfaces the infrastructure layer implements.
-- `service/` — one folder per verb: `assist/`, `compare/`, `folder/`, `kill/`, `list/`,
-  `remove/`, `sort/`, `update/`.
+- `service/` — one folder per verb: `assist/`, `batch/`, `compare/`, `folder/`, `kill/`,
+  `list/`, `remove/`, `sort/`, `update/`. `batch/RunPerSource` is what removing software,
+  removing stale dependencies and updating share, see
+  [installed-software.md](installed-software.md).
 
 ## Sorting
 
@@ -42,7 +46,8 @@ Three collaborators, deliberately kept apart:
   sort uses: it always moves and never touches a source folder.
 
 Keep that split. Anything deciding *where a file goes* belongs in `PlanSort`, anything
-*doing it* belongs in `SortFile`. `ResolveDestinationPath` is the "never overwrite" rule
+*doing it* belongs in `SortFile`: the Sort files screen asks the one for the preview and the
+other for the sort, and neither holds the other. `ResolveDestinationPath` is the "never overwrite" rule
 both `PlanSort` and Claude's folder sort plan with.
 
 With `sort_pictures_by_size` on, a picture goes one level further down,
@@ -89,8 +94,15 @@ how far it got.
 `RemoveEmptyFile` is the one to be most careful with: **the recorded size and the bytes
 read back both have to say a file is empty** before it is offered up. A cloud placeholder
 and a read that failed both hand back nothing for a file that is not empty, and this is
-the service that deletes them. It asks again at removal time, because a file listed
-minutes ago may have been written to since.
+the service that deletes them.
+
+**Every removal asks again at removal time**, because a file listed minutes ago may have
+been written to, opened or moved since. `RemoveEmptyFile` reads the file again through
+`FileInfoRepository.fetch_one` and keeps one that is no longer empty. `RemoveOldFile` looks
+at it without opening it, see below. `RemoveDuplicate` looks at both the duplicate and the
+file it is a copy of, without opening either: a duplicate whose original has gone, or
+either of the two having changed size, is kept and logged — it may be the one copy left.
+A file gone meanwhile is never a failure: there is nothing left to remove.
 
 ## Duplicate detection
 

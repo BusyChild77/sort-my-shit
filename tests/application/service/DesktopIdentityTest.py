@@ -1,6 +1,7 @@
-from os import path as os_path
+from os import environ as os_environ, path as os_path
 from tkinter import TclError
 from unittest import TestCase
+from unittest.mock import patch
 
 from src.application.service.DesktopIdentity import DesktopIdentity
 
@@ -65,6 +66,34 @@ class DesktopIdentityTest(TestCase):
         finally:
             window.destroy()
 
+    def test_given_an_input_method_server_when_opening_the_window_then_tk_opens_it_on_the_local_one(self):
+        """With IBus, every widget Tk maps opens an input context on the IBus server and
+        every widget destroyed closes it: a round trip each, tens of milliseconds apiece.
+        A page of results took seconds to draw, and closing the window seconds more."""
+        seen = []
+
+        with patch.dict(os_environ, {DesktopIdentity.INPUT_METHOD_VARIABLE: "@im=ibus"}), \
+                patch("src.application.service.DesktopIdentity.Tk", side_effect=lambda **options: self.__window(seen)):
+            DesktopIdentity().window()
+
+            self.assertEqual(seen, [DesktopIdentity.LOCAL_INPUT_METHOD])
+            self.assertEqual(os_environ[DesktopIdentity.INPUT_METHOD_VARIABLE], "@im=ibus")
+
+    def test_given_no_input_method_set_when_opening_the_window_then_none_is_left_set_for_the_programs_it_starts(self):
+        with patch.dict(os_environ, {}, clear=True), \
+                patch("src.application.service.DesktopIdentity.Tk", side_effect=lambda **options: self.__window([])):
+            DesktopIdentity().window()
+
+            self.assertNotIn(DesktopIdentity.INPUT_METHOD_VARIABLE, os_environ)
+
+    def test_given_a_window_that_cannot_be_opened_when_opening_it_then_the_input_method_is_put_back_all_the_same(self):
+        with patch.dict(os_environ, {DesktopIdentity.INPUT_METHOD_VARIABLE: "@im=ibus"}), \
+                patch("src.application.service.DesktopIdentity.Tk", side_effect=TclError("no display")):
+            with self.assertRaises(TclError):
+                DesktopIdentity().window()
+
+            self.assertEqual(os_environ[DesktopIdentity.INPUT_METHOD_VARIABLE], "@im=ibus")
+
     def __desktop_entry(self) -> dict:
         entry = {}
 
@@ -83,3 +112,9 @@ class DesktopIdentityTest(TestCase):
     def __build_recipe(self) -> str:
         with open(os_path.join(self.PROJECT, self.BUILD_RECIPE), encoding="utf-8") as recipe_file:
             return recipe_file.read()
+
+    @staticmethod
+    def __window(seen: list):
+        """A window that records the input method Tk would have read while opening."""
+        seen.append(os_environ.get(DesktopIdentity.INPUT_METHOD_VARIABLE))
+        return type("Window", (), {"title": lambda self, name: None})()

@@ -13,11 +13,12 @@ from src.application.component.SMSScrollableFrame import SMSScrollableFrame
 from src.application.component.SMSSelectableCard import SMSSelectableCard
 from src.application.component.SMSSeparator import SMSSeparator
 from src.application.service.EventBridge import EventBridge
-from src.application.service.EventManager import EventManager
+from src.application.service.MainThread import MainThread
 from src.application.service.Pagination import Pagination
 from src.application.service.TaskRunner import TaskRunner
 from src.application.service.ThemeProvider import ThemeProvider
 from src.application.service.Typography import Typography
+from src.domain.event.EventManagerInterface import EventManagerInterface
 from src.domain.repository.SettingsRepositoryInterface import SettingsRepositoryInterface
 
 
@@ -48,13 +49,14 @@ class SMSView(ABC, Frame):
         self,
         container,
         theme_provider: ThemeProvider,
-        event_manager: EventManager,
+        event_manager: EventManagerInterface,
+        main_thread: MainThread,
         task_runner: TaskRunner = None,
     ):
         """task_runner is passed by the screens whose buttons start a long action, and
         left out by the ones that only draw — Settings, Appearance, Console. The event
-        bridge is built once the Frame exists: it is the widget the events are handed back
-        through."""
+        bridge is built once the Frame exists: it is the widget whose listeners it holds
+        events for."""
         self.theme = theme_provider.get()
         self.event_manager = event_manager
         self.task_runner = task_runner
@@ -85,7 +87,7 @@ class SMSView(ABC, Frame):
         self.columnconfigure(0, weight=1)
         self.rowconfigure(self.ROW_BODY, weight=1)
 
-        self.event_bridge = EventBridge(self)
+        self.event_bridge = EventBridge(self, main_thread)
 
     @abstractmethod
     def create_view(self):
@@ -106,7 +108,7 @@ class SMSView(ABC, Frame):
         settings maps a setting name to its label. A setting holding a list of folders
         is rendered as an editable list, a single folder as a field with a browse button.
         The two rules around it are drawn here, see
-        .claude/recipes/application-layer.md:66.
+        .claude/recipes/application-layer.md:74.
         """
         self.folder_settings_repository = settings_repository
         self.folder_settings = settings
@@ -172,7 +174,7 @@ class SMSView(ABC, Frame):
         it is back on the Tk thread. The toolbar is disabled meanwhile, and Cancel is
         not: the folders may be on a share that answers slowly or not at all, and the
         window has to stay usable for as long as that takes."""
-        if not self.task_runner.run(self, work, lambda result: self.__ran(done, result), self.__failed):
+        if not self.task_runner.run(work, lambda result: self.__ran(done, result), self.__failed):
             SMSMessageDialog.inform(
                 self,
                 self.theme,
@@ -194,7 +196,7 @@ class SMSView(ABC, Frame):
         off with no way of reaching it.
 
         The re-flow is bound on the scrolled area and not on the view, see
-        .claude/recipes/application-layer.md:125, with add="+" so the frame keeps the
+        .claude/recipes/application-layer.md:153, with add="+" so the frame keeps the
         handler holding its own scroll region.
         """
         scroller = SMSScrollableFrame(self, self.theme)

@@ -43,13 +43,14 @@ class SMSCheckBox(Canvas):
         self.checked = checked
         self.on_toggle = on_toggle
         self.hovered = False
+        self.focused = False
 
         self.bind("<Button-1>", lambda event: self.toggle())
         self.bind("<space>", lambda event: self.toggle())
         self.bind("<Enter>", lambda event: self.set_hovered(True))
         self.bind("<Leave>", lambda event: self.set_hovered(False))
-        self.bind("<FocusIn>", lambda event: self.__draw())
-        self.bind("<FocusOut>", lambda event: self.__draw())
+        self.bind("<FocusIn>", lambda event: self.__set_focused(True))
+        self.bind("<FocusOut>", lambda event: self.__set_focused(False))
 
         self.__draw()
 
@@ -70,19 +71,18 @@ class SMSCheckBox(Canvas):
             fill = outline = self.theme.accent
         else:
             fill = self.theme.elevated
-            outline = self.theme.accent if self.hovered or self.__has_focus() else self.theme.text
+            outline = self.theme.accent if self.hovered or self.focused else self.theme.text
 
         self.__rounded_square(fill, outline)
 
         if self.checked:
             self.__check()
 
-    def __has_focus(self) -> bool:
-        """focus_get raises when the focus sits in a menu Tk keeps no widget for."""
-        try:
-            return self.focus_get() is self
-        except KeyError:
-            return False
+    def __set_focused(self, focused: bool):
+        """Kept from the focus events rather than asked of Tk on every redraw: a row
+        lighting up under the pointer redraws its box, and a page holds fifty of them."""
+        self.focused = focused
+        self.__draw()
 
     def __rounded_square(self, fill: str, outline: str):
         """Tk has no rounded rectangle: a smoothed polygon whose corners are doubled

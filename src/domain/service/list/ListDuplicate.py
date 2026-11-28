@@ -30,9 +30,9 @@ class ListDuplicate:
         self.folder_check = folder_check
         self.cancellation = cancellation
 
-    def list_duplicates(self):
+    def list_duplicates(self) -> list[DuplicateMatch]:
         """In each match, the first file listed is kept and the others are its
-        duplicates, see .claude/recipes/domain-layer.md:97."""
+        duplicates, see .claude/recipes/domain-layer.md:109."""
         self.event_manager.trigger("status", "Fetching files")
 
         folders, unreadable = self.folder_check.readable(
@@ -69,7 +69,9 @@ class ListDuplicate:
         """Every folder into one list, so a file in one folder is matched against a copy
         of itself sitting in another. A folder picked along with one inside it lists the
         same file twice, and a file must never be offered up as a duplicate of itself:
-        removing it would delete the only copy."""
+        removing it would delete the only copy. One gone by the time the scan is over is
+        left to the comparison, which cannot read it, and to the removal, which looks
+        again."""
         all_files = []
         seen_paths = set()
 
@@ -77,7 +79,7 @@ class ListDuplicate:
             for file in self.file_info_repository.fetch_all_from_folder(folder):
                 full_path = os_path.normpath(file.full_path)
 
-                if full_path in seen_paths or not os_path.isfile(file.full_path):
+                if full_path in seen_paths:
                     continue
 
                 seen_paths.add(full_path)

@@ -4,6 +4,7 @@ from unittest.mock import Mock
 from src.domain.entity.StaleDependency import StaleDependency
 from src.domain.event.EventManagerInterface import EventManagerInterface
 from src.domain.repository.StaleDependencyRepositoryInterface import StaleDependencyRepositoryInterface
+from src.domain.service.batch.RunPerSource import RunPerSource
 from src.domain.service.list.ListStaleDependency import ListStaleDependency
 from src.domain.service.remove.RemoveStaleDependency import RemoveStaleDependency
 from src.domain.task.CancellationInterface import CancellationInterface
@@ -18,7 +19,7 @@ class RemoveStaleDependencyTest(TestCase):
         self.cancellation.is_cancelled.return_value = False
 
         self.list_stale_dependency = ListStaleDependency(self.event_manager, self.repository)
-        self.remove_stale_dependency = RemoveStaleDependency(self.event_manager, self.repository, self.cancellation)
+        self.remove_stale_dependency = RemoveStaleDependency(self.repository, RunPerSource(self.event_manager, self.cancellation))
 
     def test_given_stale_dependencies_when_listing_then_they_are_grouped_by_manager_then_name(self):
         self.repository.fetch_all.return_value = [self.__stale("core20", "snap"), self.__stale("libfoo", "apt")]

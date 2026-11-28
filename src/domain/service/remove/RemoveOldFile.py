@@ -20,7 +20,7 @@ class RemoveOldFile:
 
     def remove_old_files(self, old_files: list[FileInfo]) -> int:
         """How many files could not be removed. Each file is asked again whether it is
-        still old, see .claude/recipes/domain-layer.md:133."""
+        still old, see .claude/recipes/domain-layer.md:145."""
         self.event_manager.trigger("status", "Removing old files")
 
         cutoff = self.list_old_files.cutoff()
@@ -58,5 +58,7 @@ class RemoveOldFile:
         except OSError as failure:
             self.event_manager.trigger("output", f"Could not remove {file.full_path}: {failure}")
             return False
+
+        self.event_manager.trigger("output", f"Removed old file {file.full_path}")
 
         return True

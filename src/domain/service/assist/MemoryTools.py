@@ -4,6 +4,7 @@ from typing import Callable
 
 from src.domain.entity.AssistantTool import AssistantTool
 from src.domain.entity.RunningProcess import RunningProcess
+from src.domain.service.assist.ToolArguments import ToolArguments
 from src.domain.service.kill.KillProcess import KillProcess
 from src.domain.service.list.ListIdleProcess import ListIdleProcess
 
@@ -16,13 +17,7 @@ class MemoryTools:
     LISTED_LIMIT = 100
     BYTES_PER_MEGABYTE = 1024 * 1024
 
-    NO_ARGUMENTS = {"type": "object", "properties": {}, "additionalProperties": False}
-    PIDS = {
-        "type": "object",
-        "properties": {"pids": {"type": "array", "items": {"type": "integer"}, "minItems": 1}},
-        "required": ["pids"],
-        "additionalProperties": False,
-    }
+    PIDS = ToolArguments.list_of("pids", "integer")
 
     def __init__(self, list_idle_process: ListIdleProcess, kill_process: KillProcess):
         self.list_idle_process = list_idle_process
@@ -38,7 +33,7 @@ class MemoryTools:
                 "list_idle_processes",
                 "Watch this user's processes for a few seconds and list those that used no processor time, "
                 "most memory first. System and desktop session processes are left out.",
-                self.NO_ARGUMENTS,
+                ToolArguments.NONE,
                 partial(self.__list, listed),
             ),
             AssistantTool(
@@ -65,15 +60,13 @@ class MemoryTools:
         })
 
     def __kill(self, listed: dict, confirm: Callable, arguments: dict) -> str:
-        pids = arguments.get("pids")
-        if not isinstance(pids, list) or not pids or not all(isinstance(pid, int) for pid in pids):
-            raise ValueError("pids must be a non-empty list of integers")
+        pids = ToolArguments.integers(arguments, "pids")
 
         unknown = [pid for pid in pids if pid not in listed]
         if unknown:
             raise ValueError(f"Only processes returned by list_idle_processes can be ended, not {unknown}")
 
-        processes = [listed[pid] for pid in dict.fromkeys(pids)]
+        processes = [listed[pid] for pid in pids]
         details = [f"{process.name} ({process.pid}), {self.__megabytes(process)} MB" for process in processes]
 
         if not confirm(f"End {len(processes)} process(es)?", details):

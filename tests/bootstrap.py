@@ -1,17 +1,23 @@
 from unittest import TestLoader, TestSuite, TextTestRunner
 
+from tests.MainTest import MainTest
 from tests.application.component.SMSColorDialogTest import SMSColorDialogTest
+from tests.application.component.SMSFolderListTest import SMSFolderListTest
 from tests.application.service.ByteSizeTest import ByteSizeTest
 from tests.application.service.DesktopIdentityTest import DesktopIdentityTest
 from tests.application.service.DonationTest import DonationTest
 from tests.application.service.ElapsedTest import ElapsedTest
+from tests.application.service.EventBridgeTest import EventBridgeTest
 from tests.application.service.FontProviderTest import FontProviderTest
 from tests.application.service.IconProviderTest import IconProviderTest
+from tests.application.service.MainThreadTest import MainThreadTest
 from tests.application.service.OtherProjectTest import OtherProjectTest
 from tests.application.service.PaginationTest import PaginationTest
 from tests.application.service.ShortcutTest import ShortcutTest
 from tests.application.service.TaglineProviderTest import TaglineProviderTest
+from tests.application.service.TaskRunnerTest import TaskRunnerTest
 from tests.application.service.TypographyTest import TypographyTest
+from tests.application.service.WorkerConfirmationTest import WorkerConfirmationTest
 from tests.domain.entity.SettingsTest import SettingsTest
 from tests.domain.entity.ThemeTest import ThemeTest
 from tests.domain.entity.VersionTest import VersionTest
@@ -19,8 +25,8 @@ from tests.domain.service.ApplyUpdateTest import ApplyUpdateTest
 from tests.domain.service.AskClaudeTest import AskClaudeTest
 from tests.domain.service.CheckFolderTest import CheckFolderTest
 from tests.domain.service.CheckForUpdateTest import CheckForUpdateTest
-from tests.domain.service.CompareBinaryTest import BinaryComparatorTest
-from tests.domain.service.CompareFileNameTest import FileNameComparatorTest
+from tests.domain.service.CompareBinaryTest import CompareBinaryTest
+from tests.domain.service.CompareFileNameTest import CompareFileNameTest
 from tests.domain.service.FolderSortToolsTest import FolderSortToolsTest
 from tests.domain.service.KillProcessTest import KillProcessTest
 from tests.domain.service.ListDuplicateTest import ListDuplicateTest
@@ -37,8 +43,10 @@ from tests.domain.service.RemoveSoftwareTest import RemoveSoftwareTest
 from tests.domain.service.RemoveStaleDependencyTest import RemoveStaleDependencyTest
 from tests.domain.service.ResolveCategoryTest import ResolveCategoryTest
 from tests.domain.service.ResolvePictureSizeTest import ResolvePictureSizeTest
+from tests.domain.service.RunPerSourceTest import RunPerSourceTest
 from tests.domain.service.SortFileTest import SortFileTest
 from tests.domain.service.SpaceToolsTest import SpaceToolsTest
+from tests.domain.service.ToolArgumentsTest import ToolArgumentsTest
 from tests.domain.service.UpdateSoftwareTest import UpdateSoftwareTest
 from tests.infrastructure.logger.LogFileLoggerTest import LogFileLoggerTest
 from tests.infrastructure.repository.ClaudeRepositoryTest import ClaudeRepositoryTest
@@ -50,6 +58,7 @@ from tests.infrastructure.repository.ProcessRepositoryTest import ProcessReposit
 from tests.infrastructure.repository.SettingsRepositoryTest import SettingsRepositoryTest
 from tests.infrastructure.repository.SoftwareUpdateRepositoryTest import SoftwareUpdateRepositoryTest
 from tests.infrastructure.repository.StaleDependencyRepositoryTest import StaleDependencyRepositoryTest
+from tests.infrastructure.repository.TmpStorageRepositoryTest import TmpStorageRepositoryTest
 from tests.infrastructure.RunDirectoryTest import RunDirectoryTest
 from tests.infrastructure.software.CommandRunnerTest import CommandRunnerTest
 from tests.infrastructure.software.DpkgCatalogTest import DpkgCatalogTest
@@ -74,22 +83,29 @@ from tests.infrastructure.software.update.PipUpdatesTest import PipUpdatesTest
 from tests.infrastructure.software.update.SnapUpdatesTest import SnapUpdatesTest
 from tests.infrastructure.software.update.WingetUpdatesTest import WingetUpdatesTest
 from tests.infrastructure.software.update.YarnUpdatesTest import YarnUpdatesTest
+from tests.manager.ViewManagerTest import ViewManagerTest
 from tests.infrastructure.software.WindowsApplicationCatalogTest import WindowsApplicationCatalogTest
 from tests.infrastructure.software.WindowsUserAssistTest import WindowsUserAssistTest
 
 test_cases = [
+    MainTest,
     SMSColorDialogTest,
+    SMSFolderListTest,
     ByteSizeTest,
     DesktopIdentityTest,
     DonationTest,
     ElapsedTest,
+    EventBridgeTest,
     FontProviderTest,
     IconProviderTest,
+    MainThreadTest,
     OtherProjectTest,
     PaginationTest,
     ShortcutTest,
     TaglineProviderTest,
+    TaskRunnerTest,
     TypographyTest,
+    WorkerConfirmationTest,
     SettingsTest,
     ThemeTest,
     VersionTest,
@@ -97,8 +113,8 @@ test_cases = [
     AskClaudeTest,
     CheckFolderTest,
     CheckForUpdateTest,
-    BinaryComparatorTest,
-    FileNameComparatorTest,
+    CompareBinaryTest,
+    CompareFileNameTest,
     FolderSortToolsTest,
     KillProcessTest,
     ListDuplicateTest,
@@ -115,8 +131,10 @@ test_cases = [
     RemoveStaleDependencyTest,
     ResolveCategoryTest,
     ResolvePictureSizeTest,
+    RunPerSourceTest,
     SortFileTest,
     SpaceToolsTest,
+    ToolArgumentsTest,
     UpdateSoftwareTest,
     LogFileLoggerTest,
     ClaudeRepositoryTest,
@@ -128,6 +146,7 @@ test_cases = [
     SettingsRepositoryTest,
     SoftwareUpdateRepositoryTest,
     StaleDependencyRepositoryTest,
+    TmpStorageRepositoryTest,
     RunDirectoryTest,
     CommandRunnerTest,
     DpkgCatalogTest,
@@ -154,6 +173,7 @@ test_cases = [
     YarnUpdatesTest,
     WindowsApplicationCatalogTest,
     WindowsUserAssistTest,
+    ViewManagerTest,
 ]
 
 

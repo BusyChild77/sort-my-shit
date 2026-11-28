@@ -35,7 +35,9 @@ with the tests that prove it, in the same commit. The critical features are:
 - **updating** — it replaces the running application, so: which asset each platform
   installs, that macOS is handed over rather than overwritten, that an unreachable GitHub
   never reads as up to date, and that a run from the sources or an unstamped build never
-  updates at all.
+  updates at all;
+- **the interface under load** — the benchmark in `tests/benchmark/`, see
+  [benchmark.md](benchmark.md). It runs in CI, and before every release.
 
 A bug fix in any of the above starts with the failing test.
 
@@ -51,6 +53,13 @@ A bug fix in any of the above starts with the failing test.
 - Domain services are tested against `Mock(SomeRepositoryInterface)` and never touch the
   disk — mock the interface, not the implementation, so the test breaks when the contract
   changes.
-- Tests that do need files create them under their own folder in `tests/`, and clean up in
-  `tearDown` whatever they created in `setUp`, including after a failure.
+- Tests that do need files create them under their own folder in `tests/`, found from the
+  test file itself (`Path(__file__).resolve().parent / "<ClassName>Test"`) and never from
+  the working directory, and clean up in `tearDown` whatever they created in `setUp`,
+  including after a failure.
+- Nothing in the unit tests needs a display. What crosses from a worker to the window is
+  tested against `tests/application/service/FakeRoot.py`, which runs Tk's timer when the
+  test says so.
+- A test that makes a thread wait releases it in cleanup: a stand in for a server that does
+  not answer waits on an `Event`, never on a `sleep` that outlives the test.
 - No test depends on the order the suite runs in, or on the developer's `settings.json`.

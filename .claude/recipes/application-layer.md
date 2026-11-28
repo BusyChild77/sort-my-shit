@@ -56,6 +56,14 @@ to `super().__init__`; Settings, Appearance and Console only draw, and leave it 
 - `run_in_background(work, done)` — runs a scan or a removal in a worker and calls `done`
   with what it returned, back on the Tk thread
 
+The action screens come in two kinds, and each kind is a template rather than a copy.
+`SMSAnalysisView` is the screen that analyses its folders and acts on what it found —
+sorting, and the removal of duplicates, empty files, empty folders and old files: a
+subclass names `analyse`, `act` and `card_for`, may ask before acting through `confirm`,
+and gets the toolbar's `start_analysis` and `start_action`. `SMSSelectionView` is the
+screen acting on what the user ticked — unused software, stale dependencies, updates,
+idle processes: `find`, `act`, `describe`, and `confirm` again.
+
 ### Folders live on the screen that uses them
 
 The folders an action works on are picked on that action's own screen, not in Settings,
@@ -80,6 +88,12 @@ walks folders or moves files itself is in the wrong layer.
 
 ### Results are paged, never drawn all at once
 
+A page is cheap because nothing a widget does is expensive by itself — what is, is a
+round trip to the display server per widget. Under IBus each widget mapped or destroyed
+was one to the input method server as well, tens of milliseconds apiece: see
+[desktop-identity.md](desktop-identity.md), and keep [benchmark.md](benchmark.md) in mind
+before adding widgets to a card.
+
 A card is a handful of widgets, and an analysis over a real folder comes back with tens of
 thousands of results: building one card each is a minute of widget creation on the only
 thread Tk has, with the window frozen for all of it. `render_results` therefore keeps the
@@ -90,6 +104,13 @@ files or forty thousand.
 
 A screen that grids its own widget into `ROW_BODY` instead of calling `render_body` — the
 Console does — has no pager, which is right: it has no list of results to page through.
+
+Every page goes into the same `SMSScrollableFrame`: `reload()` empties its interior and
+scrolls back to the top, and the canvas and its scroll bar stay. **The wheel is bound once
+for the whole application**, by `SMSRenderer`, and scrolls whichever scrolling area is
+under the pointer. Bound and unbound as the pointer crossed an area, it left a Tcl command
+behind on every crossing and stopped answering once the pointer had moved from the area's
+background onto one of its rows.
 
 ### Actions run in a worker
 
@@ -104,15 +125,22 @@ draws what came back. A screen whose "run" step needs an analysis first starts t
 in the background and calls the run from *its* result, never from a return value.
 
 A question asked *during* the work — Claude proposing to delete something — goes through
-`WorkerConfirmation`: the worker hands the dialog to the Tk thread with `after()` and waits
-for the answer. A window gone meanwhile answers no.
+`WorkerConfirmation`: the worker hands the dialog to the Tk thread through `MainThread` and
+waits for the answer. A window gone meanwhile, or closed before the question could be put,
+answers no.
 
 `SMSView.subscribe` registers an `EventBridge` listener rather than the one it is given,
 so a service reporting from the worker never touches a widget from there. **Status is
 coalesced and output is not**: a binary comparison reports a status per file it reads, and
-queueing every one of those would fill the Tk queue faster than it drains, while an output
-line is the record of something that happened to a file and dropping one loses it from the
-console and the log.
+drawing every one of those would keep the window busy drawing lines nobody can read, while
+an output line is the record of something that happened to a file and dropping one loses
+it from the console and the log. The console and Claude's answer write through
+`SMSTextBox.append`, which puts everything appended since Tk last went idle in with one
+insert and one scroll.
+
+**A label is never forced to draw.** `SMSLabel.set_text` changes the text and lets Tk draw
+it when it goes idle; forcing `update_idletasks()` there laid the whole window out again on
+every status line a scan reported.
 
 ### The layout is fluid
 
@@ -141,7 +169,7 @@ Use `self.subscribe(event_name, listener)`, never `event_manager.subscribe` dire
 `SMSView.destroy()` unsubscribes what it registered. Without that, a view destroyed by a
 theme reload keeps receiving events and calls into dead widgets.
 
-## Running actions (`service/TaskRunner.py`, `service/EventBridge.py`)
+## Running actions (`service/TaskRunner.py`, `service/EventBridge.py`, `service/MainThread.py`)
 
 `TaskRunner` is one shared service and runs **one action at a time**: two of these screens
 share their folders, and two scans deleting out of the same folder would be reading a list
@@ -150,12 +178,18 @@ flag the domain services read between two files, so a run stops on a whole file 
 than being killed in the middle of one.
 
 `EventBridge` is not a registered service. Each `SMSView` builds its own with itself as
-the widget, because a bridge is only useful with a widget to hand events back through.
+the widget whose listeners it holds events for: one destroyed by a theme reload gets
+nothing more.
 
-Both catch `RuntimeError` around `widget.after()`: Tk refuses a call from another thread
-unless the main thread is inside `mainloop()`, which is exactly what happens when the
-window is being torn down. There is nobody left to tell at that point, and the runner has
-to free itself there or it stays busy forever.
+**A worker never calls Tk.** tkinter does carry a call made from another thread over to
+the Tk thread, but the caller waits until it has run — a scan was held up by the window for
+every line it reported — and one made once the window is closing raises instead.
+`MainThread` is the one way back: a worker leaves the call there, costing it a lock, and
+the Tk thread runs whatever was left every `POLL_MS`, through one command registered once.
+A call made on the Tk thread itself runs at once, after whatever was left before it, so
+calls run in the order they were made. `SMSRenderer` attaches it to the window before
+anything else; once the window is destroyed a call is refused rather than kept, so the
+runner frees itself and a question asked from a worker is answered no.
 
 ## Theme (`service/ThemeProvider.py`)
 
@@ -228,9 +262,10 @@ so it stays silent unless there is something to install.
 ## Desktop identity (`service/DesktopIdentity.py`)
 
 Builds the root window, because the class name the desktop matches the launcher on can
-only be given to Tk as the window is created. It sets the title too, which is why
-`SMSRenderer` does not. See [desktop-identity.md](desktop-identity.md) for what the
-packaging has to repeat.
+only be given to Tk as the window is created, and so can the input method it opens. It
+sets the title too, which is why `SMSRenderer` does not. See
+[desktop-identity.md](desktop-identity.md) for what the packaging has to repeat, and for
+why the window is opened on Xlib's own input method.
 
 ## Rendering (`service/SMSRenderer.py`)
 
@@ -242,6 +277,11 @@ holds every one of them at `WINDOW_MINIMUM_HEIGHT`, and its widest label beside 
 shortcut at its width; `SMSSidebar.ENTRY_HEIGHT` and `ENTRY_GAP`, the side bar's width and
 `Typography.NAVIGATION` are what to weigh against the minimum size when an entry no longer
 fits.
+
+**Closing goes through `close()`**, from the window's close button and from File > Exit
+alike. An action still running is cancelled first, and the window waits, at most
+`CLOSE_GRACE_SECONDS`, for it to stop on the file in hand: a sort cut off in the middle
+of a copy leaves half a file behind. Closing a second time does not wait.
 
 **A shortcut is a letter held with Alt**, and both the binding and the label written beside
 it come from `Shortcut` so the two cannot drift. They were bare letters once, bound on the

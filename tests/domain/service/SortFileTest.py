@@ -5,7 +5,6 @@ from src.domain.entity.SortOperation import SortOperation
 from src.domain.event.EventManagerInterface import EventManagerInterface
 from src.domain.repository.FileSystemRepositoryInterface import FileSystemRepositoryInterface
 from src.domain.repository.SettingsRepositoryInterface import SettingsRepositoryInterface
-from src.domain.service.sort.PlanSort import PlanSort
 from src.domain.service.sort.SortFile import SortFile
 from src.domain.task.CancellationInterface import CancellationInterface
 
@@ -26,8 +25,6 @@ class SortFileTest(TestCase):
         self.file_system_repository_mock.folder_exists.return_value = True
         self.file_system_repository_mock.list_empty_folders.return_value = []
 
-        self.sort_planner_mock = Mock(PlanSort)
-
         self.cancellation_mock = Mock(CancellationInterface)
         self.cancellation_mock.is_cancelled.return_value = False
 
@@ -35,7 +32,6 @@ class SortFileTest(TestCase):
             Mock(EventManagerInterface),
             self.settings_repository_mock,
             self.file_system_repository_mock,
-            self.sort_planner_mock,
             self.cancellation_mock,
         )
 
@@ -96,11 +92,6 @@ class SortFileTest(TestCase):
         self.sort_file.sort([self.operation])
 
         self.file_system_repository_mock.remove_folder.assert_not_called()
-
-    def test_when_planning_a_sort_then_the_planner_is_asked(self):
-        self.sort_planner_mock.plan.return_value = [self.operation]
-
-        self.assertEqual(self.sort_file.plan_sort(), [self.operation])
 
     def test_given_a_file_that_cannot_be_copied_when_sorting_then_the_rest_is_still_sorted(self):
         """A share that drops halfway costs the files it took, and nothing else."""

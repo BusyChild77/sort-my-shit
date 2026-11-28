@@ -24,9 +24,9 @@ class FileInfoRepositoryInterface(ABC):
         pass
 
     @abstractmethod
-    def fetch_one(
-        self, full_path: str, with_full_contents: bool = False, read_mode: str = "rb"
-    ) -> FileInfo:
+    def fetch_one(self, full_path: str) -> FileInfo | None:
+        """Size and first bytes of one file, read the way a scan reads it. None when it
+        is gone, is no longer a regular file, or could not be read."""
         pass
 
     @abstractmethod

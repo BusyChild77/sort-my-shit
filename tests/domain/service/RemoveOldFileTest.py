@@ -38,6 +38,7 @@ class RemoveOldFileTest(TestCase):
             [call.args[0] for call in self.file_info_repository.remove_one.call_args_list],
             ["/a.txt", "/b.txt"],
         )
+        self.event_manager.trigger.assert_any_call("output", "Removed old file /a.txt")
 
     def test_given_a_file_opened_since_the_analysis_when_removing_then_it_is_kept(self):
         """Listed as old minutes ago, and used again since: it is no longer old."""

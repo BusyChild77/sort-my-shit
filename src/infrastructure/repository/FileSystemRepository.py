@@ -36,15 +36,18 @@ class FileSystemRepository(FileSystemRepositoryInterface):
 
     def list_empty_folders(self, folder_path: str) -> list[str]:
         """List folders left empty, children first, so a folder whose only
-        content is empty folders is reported as empty too."""
+        content is empty folders is reported as empty too. What is already known to be
+        empty is looked up in a set: a tree of thousands of empty folders asked a list."""
         empty_folders = []
+        known_empty = set()
 
         for root, folders, file_names in os_walk(folder_path, topdown=False):
             if root == folder_path or file_names:
                 continue
 
-            if all(os_path.join(root, folder) in empty_folders for folder in folders):
+            if all(os_path.join(root, folder) in known_empty for folder in folders):
                 empty_folders.append(root)
+                known_empty.add(root)
 
         return empty_folders
 

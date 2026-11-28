@@ -2,10 +2,11 @@ from src.application.component.SMSButton import SMSButton
 from src.application.component.SMSButtonContainer import SMSButtonContainer
 from src.application.component.SMSColorPicker import SMSColorPicker
 from src.application.component.SMSSection import SMSSection
-from src.application.service.EventManager import EventManager
+from src.application.service.MainThread import MainThread
 from src.application.service.ThemeProvider import ThemeProvider
 from src.application.view.SMSView import SMSView
 from src.domain.entity.Theme import Theme
+from src.domain.event.EventManagerInterface import EventManagerInterface
 
 
 class AppearanceView(SMSView):
@@ -22,11 +23,12 @@ class AppearanceView(SMSView):
         self,
         container,
         theme_provider: ThemeProvider,
-        event_manager: EventManager,
+        event_manager: EventManagerInterface,
+        main_thread: MainThread,
     ):
         self.theme_provider = theme_provider
 
-        super().__init__(container, theme_provider, event_manager)
+        super().__init__(container, theme_provider, event_manager, main_thread)
 
         self.create_view()
 

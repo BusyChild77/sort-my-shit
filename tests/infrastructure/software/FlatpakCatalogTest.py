@@ -12,7 +12,7 @@ from src.infrastructure.software.LastAccess import LastAccess
 
 class FlatpakCatalogTest(TestCase):
     def setUp(self):
-        self.root_folder = str(Path().resolve() / "tests/infrastructure/software/FlatpakCatalogTest")
+        self.root_folder = str(Path(__file__).resolve().parent / "FlatpakCatalogTest")
         rmtree(self.root_folder, ignore_errors=True)
 
         self.command_runner = Mock(CommandRunner)

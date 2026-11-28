@@ -6,7 +6,7 @@ from src.domain.service.compare.CompareFileName import CompareFileName
 from src.domain.event.EventManagerInterface import EventManagerInterface
 
 
-class FileNameComparatorTest(TestCase):
+class CompareFileNameTest(TestCase):
     def setUp(self):
         self.file_name_comparator = CompareFileName(
             Mock(EventManagerInterface)

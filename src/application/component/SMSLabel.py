@@ -1,4 +1,4 @@
-from tkinter import Label, StringVar
+from tkinter import Label
 
 from src.application.service.Typography import Typography
 
@@ -18,13 +18,11 @@ class SMSLabel(Label):
     ):
         """wraplength defaults to 0, Tk's own "never wrap", which is what every label
         but a paragraph wants."""
-        self.text_variable = StringVar(container, text)
-
         super().__init__(
             master=container,
+            text=text,
             bg=bg,
             fg=fg,
-            textvariable=self.text_variable,
             padx=padx,
             pady=pady,
             anchor=anchor,
@@ -34,5 +32,6 @@ class SMSLabel(Label):
         )
 
     def set_text(self, text: str):
-        self.text_variable.set(text)
-        self.update_idletasks()
+        """Drawn when Tk next goes idle, like any other change. Forcing it through there
+        and then laid the whole window out again on every status line a scan reported."""
+        self.configure(text=text)

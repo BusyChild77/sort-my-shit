@@ -2,11 +2,13 @@ from src.application.service.DesktopIdentity import DesktopIdentity
 from src.application.service.EventManager import EventManager
 from src.application.service.FontProvider import FontProvider
 from src.application.service.IconProvider import IconProvider
+from src.application.service.MainThread import MainThread
 from src.application.service.SMSRenderer import SMSRenderer
 from src.application.service.TaglineProvider import TaglineProvider
 from src.application.service.TaskRunner import TaskRunner
 from src.application.service.ThemeProvider import ThemeProvider
 from src.application.service.UpdatePrompt import UpdatePrompt
+from src.application.service.WorkerConfirmation import WorkerConfirmation
 from src.application.view.AppearanceView import AppearanceView
 from src.application.view.ClaudeView import ClaudeView
 from src.application.view.ConsoleView import ConsoleView
@@ -25,6 +27,7 @@ from src.domain.service.assist.AskClaude import AskClaude
 from src.domain.service.assist.FolderSortTools import FolderSortTools
 from src.domain.service.assist.MemoryTools import MemoryTools
 from src.domain.service.assist.SpaceTools import SpaceTools
+from src.domain.service.batch.RunPerSource import RunPerSource
 from src.domain.service.compare.CompareBinary import CompareBinary
 from src.domain.service.compare.CompareFileName import CompareFileName
 from src.domain.service.folder.CheckFolder import CheckFolder
@@ -65,14 +68,26 @@ from src.infrastructure.repository.StaleDependencyRepository import StaleDepende
 from src.infrastructure.repository.TmpStorageRepository import TmpStorageRepository
 from src.infrastructure.RunDirectory import RunDirectory
 
+from tkinter import Tk
+
 from pysman.service_manager import ServiceManager
 from src.manager.ViewManager import ViewManager
 
 
 class SortMyShit:
+    """The composition root: every service, the interfaces they are bound to, and the
+    screens.
+
+    services are listed in the order they depend on each other. pysman builds every
+    service listed, including one an earlier service already pulled in as a dependency:
+    listed after its dependant, a service is built a second time, and the two halves of
+    the application talk to different copies of it. MainTest holds the order.
+    """
+
     services = [
         DesktopIdentity,
         EventManager,
+        MainThread,
         TaskRunner,
         SettingsRepository,
         FileInfoRepository,
@@ -99,6 +114,7 @@ class SortMyShit:
         ListOldFiles,
         InstalledSoftwareRepository,
         ListUnusedSoftware,
+        RunPerSource,
         RemoveSoftware,
         StaleDependencyRepository,
         ListStaleDependency,
@@ -120,6 +136,7 @@ class SortMyShit:
         CheckForUpdate,
         ApplyUpdate,
         UpdatePrompt,
+        WorkerConfirmation,
         SMSRenderer,
     ]
 
@@ -156,22 +173,35 @@ class SortMyShit:
         "appearance": AppearanceView,
     }
 
-    def main():
-        service_manager = ServiceManager()
-        view_manager = ViewManager()
-        view_manager.set_service_manager(service_manager)
+    @classmethod
+    def build(cls, run_directory: RunDirectory = None) -> tuple[ServiceManager, ViewManager, Tk]:
+        """The whole application wired up and drawn, everything but its loop, the way a
+        start builds it: the benchmark drives this very build. run_directory is where
+        the settings and the log live, the one next to the executable unless given.
 
-        service_manager.register_aliases(SortMyShit.aliases)
-        service_manager.autoload_services(SortMyShit.services)
-        service_manager.get_service("SettingsRepository").runDir = RunDirectory.resolve()
+        Once per process: pysman's ServiceManager is a singleton, and a second build
+        would mix the services of the first one into it."""
+        service_manager = ServiceManager()
+        service_manager.register_aliases(cls.aliases)
+
+        if run_directory is not None:
+            service_manager.register_service(run_directory)
+
+        service_manager.autoload_services(cls.services)
         service_manager.get_service("LogFileLogger").activate_logging()
 
+        view_manager = ViewManager()
+        view_manager.set_service_manager(service_manager)
+        view_manager.set_views(cls.views)
+
         root = service_manager.get_service("DesktopIdentity").window()
-
-        view_manager.set_views(SortMyShit.views)
-
         service_manager.get_service("SMSRenderer").render(root, view_manager)
 
+        return service_manager, view_manager, root
+
+    @classmethod
+    def main(cls):
+        service_manager, view_manager, root = cls.build()
         root.mainloop()
 
 

@@ -11,7 +11,7 @@ class SMSSidebar(Frame):
     """Left hand navigation. One entry per view, the active one is highlighted.
 
     Everything inside is sized from inner_width and the tagline wraps to it, see
-    .claude/recipes/application-layer.md:185 and :190. ENTRY_HEIGHT is what keeps every
+    .claude/recipes/application-layer.md:219 and :224. ENTRY_HEIGHT is what keeps every
     entry inside the window at its minimum height.
     """
 
@@ -63,7 +63,7 @@ class SMSSidebar(Frame):
 
     def __create_wordmark(self, logo: PhotoImage) -> Frame:
         """The logo and the name of the application, on one line. The image is held on the
-        widget that draws it, see .claude/recipes/application-layer.md:173."""
+        widget that draws it, see .claude/recipes/application-layer.md:207."""
         wordmark = Frame(self, background=self.theme.surface)
 
         icon = Label(wordmark, image=logo, background=self.theme.surface, borderwidth=0)
