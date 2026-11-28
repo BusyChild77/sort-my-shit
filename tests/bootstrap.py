@@ -26,9 +26,11 @@ from tests.domain.service.RemoveDuplicateTest import RemoveDuplicateTest
 from tests.domain.service.RemoveEmptyFileTest import RemoveEmptyFileTest
 from tests.domain.service.RemoveEmptyFolderTest import RemoveEmptyFolderTest
 from tests.domain.service.ResolveCategoryTest import ResolveCategoryTest
+from tests.domain.service.ResolvePictureSizeTest import ResolvePictureSizeTest
 from tests.domain.service.SortFileTest import SortFileTest
 from tests.infrastructure.repository.FileInfoRepositoryTest import FileInfoRepositoryTest
 from tests.infrastructure.repository.FileSystemRepositoryTest import FileSystemRepositoryTest
+from tests.infrastructure.repository.ImageRepositoryTest import ImageRepositoryTest
 from tests.infrastructure.repository.InstalledSoftwareRepositoryTest import InstalledSoftwareRepositoryTest
 from tests.infrastructure.repository.SettingsRepositoryTest import SettingsRepositoryTest
 from tests.infrastructure.RunDirectoryTest import RunDirectoryTest
@@ -69,9 +71,11 @@ test_cases = [
     RemoveEmptyFileTest,
     RemoveEmptyFolderTest,
     ResolveCategoryTest,
+    ResolvePictureSizeTest,
     SortFileTest,
     FileInfoRepositoryTest,
     FileSystemRepositoryTest,
+    ImageRepositoryTest,
     InstalledSoftwareRepositoryTest,
     SettingsRepositoryTest,
     RunDirectoryTest,

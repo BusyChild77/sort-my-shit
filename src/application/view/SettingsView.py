@@ -85,6 +85,12 @@ class SettingsView(SMSView):
             text="Ask for a confirmation before sorting",
         ).grid(row=3, column=0, sticky="w")
 
+        self.__check_button(
+            container=section.get_body(),
+            setting_name="sort_pictures_by_size",
+            text="Sort pictures by size",
+        ).grid(row=4, column=0, sticky="w")
+
         return section
 
     def __create_duplicates_section(self, container) -> SMSSection:

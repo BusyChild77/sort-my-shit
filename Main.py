@@ -28,6 +28,8 @@ from src.domain.service.remove.RemoveEmptyFile import RemoveEmptyFile
 from src.domain.service.remove.RemoveEmptyFolder import RemoveEmptyFolder
 from src.domain.service.sort.PlanSort import PlanSort
 from src.domain.service.sort.ResolveCategory import ResolveCategory
+from src.domain.service.sort.ResolveDestinationPath import ResolveDestinationPath
+from src.domain.service.sort.ResolvePictureSize import ResolvePictureSize
 from src.domain.service.sort.SortFile import SortFile
 from src.domain.service.update.ApplyUpdate import ApplyUpdate
 from src.domain.service.update.CheckForUpdate import CheckForUpdate
@@ -36,6 +38,7 @@ from src.infrastructure.logger.LogFileLogger import LogFileLogger
 from src.infrastructure.repository.FileInfoRepository import FileInfoRepository
 from src.infrastructure.repository.FileSystemRepository import FileSystemRepository
 from src.infrastructure.repository.GitHubReleaseRepository import GitHubReleaseRepository
+from src.infrastructure.repository.ImageRepository import ImageRepository
 from src.infrastructure.repository.InstallationRepository import InstallationRepository
 from src.infrastructure.repository.InstalledSoftwareRepository import InstalledSoftwareRepository
 from src.infrastructure.repository.SettingsRepository import SettingsRepository
@@ -54,6 +57,7 @@ class SortMyShit:
         SettingsRepository,
         FileInfoRepository,
         FileSystemRepository,
+        ImageRepository,
         TmpStorageRepository,
         GitHubReleaseRepository,
         InstallationRepository,
@@ -66,6 +70,8 @@ class SortMyShit:
         CompareBinary,
         CheckFolder,
         ResolveCategory,
+        ResolvePictureSize,
+        ResolveDestinationPath,
         PlanSort,
         SortFile,
         ListDuplicate,
@@ -91,6 +97,7 @@ class SortMyShit:
         "ReleaseRepositoryInterface": GitHubReleaseRepository,
         "InstallationRepositoryInterface": InstallationRepository,
         "InstalledSoftwareRepositoryInterface": InstalledSoftwareRepository,
+        "ImageRepositoryInterface": ImageRepository,
     }
 
     views = {

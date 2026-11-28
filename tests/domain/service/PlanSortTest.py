@@ -3,10 +3,13 @@ from unittest.mock import Mock
 
 from src.domain.event.EventManagerInterface import EventManagerInterface
 from src.domain.repository.FileSystemRepositoryInterface import FileSystemRepositoryInterface
+from src.domain.repository.ImageRepositoryInterface import ImageRepositoryInterface
 from src.domain.repository.SettingsRepositoryInterface import SettingsRepositoryInterface
 from src.domain.service.folder.CheckFolder import CheckFolder
 from src.domain.service.sort.PlanSort import PlanSort
 from src.domain.service.sort.ResolveCategory import ResolveCategory
+from src.domain.service.sort.ResolveDestinationPath import ResolveDestinationPath
+from src.domain.service.sort.ResolvePictureSize import ResolvePictureSize
 from src.domain.task.CancellationInterface import CancellationInterface
 
 
@@ -16,6 +19,7 @@ class PlanSortTest(TestCase):
             "source_folders": ["/source"],
             "destination_folder": "/destination",
             "preserve_folder_tree": False,
+            "sort_pictures_by_size": False,
         }
 
         self.settings_repository_mock = Mock(SettingsRepositoryInterface)
@@ -37,11 +41,18 @@ class PlanSortTest(TestCase):
         self.cancellation_mock = Mock(CancellationInterface)
         self.cancellation_mock.is_cancelled.return_value = False
 
+        self.image_repository_mock = Mock(ImageRepositoryInterface)
+        self.dimensions = {}
+        self.image_repository_mock.fetch_dimensions.side_effect = lambda file_path: self.dimensions.get(file_path)
+
         self.sort_planner = PlanSort(
             Mock(EventManagerInterface),
             self.settings_repository_mock,
             self.file_system_repository_mock,
+            self.image_repository_mock,
             ResolveCategory(self.settings_repository_mock),
+            ResolvePictureSize(),
+            ResolveDestinationPath(self.file_system_repository_mock),
             self.folder_check_mock,
             self.cancellation_mock,
         )
@@ -164,6 +175,57 @@ class PlanSortTest(TestCase):
         operations = self.sort_planner.plan()
 
         self.assertEqual([operation.source_path for operation in operations], ["/downloads/report.pdf"])
+
+    def test_given_pictures_of_every_size_when_sorting_them_by_size_then_each_lands_in_its_size_folder(self):
+        self.settings["sort_pictures_by_size"] = True
+        self.dimensions = {
+            "/source/app.jpg": (128, 128),
+            "/source/preview.jpg": (200, 120),
+            "/source/small.jpg": (640, 480),
+            "/source/medium.jpg": (1280, 720),
+            "/source/large.jpg": (1080, 1920),
+            "/source/hd.jpg": (3840, 2160),
+        }
+        self.__given_files(list(self.dimensions))
+
+        operations = self.sort_planner.plan()
+
+        self.assertEqual(
+            {operation.source_path: operation.destination_path for operation in operations},
+            {
+                "/source/app.jpg": "/destination/pics/icons/app.jpg",
+                "/source/preview.jpg": "/destination/pics/thumbnails/preview.jpg",
+                "/source/small.jpg": "/destination/pics/small/small.jpg",
+                "/source/medium.jpg": "/destination/pics/medium/medium.jpg",
+                "/source/large.jpg": "/destination/pics/large/large.jpg",
+                "/source/hd.jpg": "/destination/pics/hd/hd.jpg",
+            },
+        )
+
+    def test_given_a_picture_whose_size_cannot_be_read_when_sorting_by_size_then_it_stays_in_the_pictures_folder(self):
+        self.settings["sort_pictures_by_size"] = True
+        self.__given_files(["/source/drawing.jpg"])
+
+        self.assertEqual([operation.destination_path for operation in self.sort_planner.plan()], ["/destination/pics/drawing.jpg"])
+
+    def test_given_sorting_by_size_is_off_when_planning_then_no_picture_is_read(self):
+        """Reading a header opens the file, and stamps its access time."""
+        self.dimensions = {"/source/app.jpg": (128, 128)}
+        self.__given_files(["/source/app.jpg", "/source/report.pdf"])
+
+        self.assertEqual(
+            [operation.destination_path for operation in self.sort_planner.plan()],
+            ["/destination/pics/app.jpg", "/destination/docs/report.pdf"],
+        )
+        self.image_repository_mock.fetch_dimensions.assert_not_called()
+
+    def test_given_sorting_by_size_is_on_when_planning_then_only_pictures_are_read(self):
+        self.settings["sort_pictures_by_size"] = True
+        self.__given_files(["/source/report.pdf", "/source/app.jpg"])
+
+        self.sort_planner.plan()
+
+        self.image_repository_mock.fetch_dimensions.assert_called_once_with("/source/app.jpg")
 
     def __given_files(self, file_paths: list):
         self.file_system_repository_mock.list_file_paths.return_value = file_paths

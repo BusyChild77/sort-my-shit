@@ -5,6 +5,7 @@ from src.domain.repository.SettingsRepositoryInterface import SettingsRepository
 
 class ResolveCategory:
     MISC = "misc"
+    PICTURES = "pics"
 
     def __init__(self, settings_repository: SettingsRepositoryInterface):
         self.settings_repository = settings_repository

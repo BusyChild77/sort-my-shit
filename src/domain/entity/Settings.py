@@ -14,7 +14,7 @@ class Settings:
             "txt", "odt", "ods", "odp", "md", "rtf", "csv", "html"
         ],
         "pics": [
-            "jpg", "jpg_lbk", "jpeg", "jpeg_lbk", "png", "gif", "webp"
+            "jpg", "jpg_lbk", "jpeg", "jpeg_lbk", "png", "gif", "webp", "bmp", "ico", "svg"
         ],
         "compressed": [
             "zip", "rar", "tar", "gz", "7z", "xz", "bz2", "tgz", "tbz", "tbz2", "txz",
@@ -52,6 +52,7 @@ class Settings:
         "keep_original_files": True,
         "delete_empty_source_folders": False,
         "preview_before_sorting": True,
+        "sort_pictures_by_size": False,
         "binary_search": True,
         "binary_search_large_files": False,
         "log_output_in_file": True,
