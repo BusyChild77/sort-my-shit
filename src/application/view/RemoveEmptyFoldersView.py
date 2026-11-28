@@ -30,10 +30,7 @@ class RemoveEmptyFoldersView(SMSView):
         self.create_view()
 
     def create_view(self):
-        self.render_title(
-            "Remove empty folders",
-            "Folders left empty, including folders holding only empty folders.",
-        )
+        self.render_title("Remove empty folders")
         self.render_folders(self.settings_repository, {"source_folders": "Folders to process"})
         self.render_toolbar([
             ("Launch analysis", self.__list_empty_folders, "ghost"),

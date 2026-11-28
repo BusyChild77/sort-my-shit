@@ -18,7 +18,7 @@ class ConsoleView(SMSView):
         self.create_view()
 
     def create_view(self):
-        self.render_title("Console output", "Everything the running actions report.")
+        self.render_title("Console output")
         self.render_toolbar([("Clear", self.__clear, "ghost")])
         self.render_status()
 

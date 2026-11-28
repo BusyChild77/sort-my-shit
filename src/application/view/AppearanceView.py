@@ -31,7 +31,7 @@ class AppearanceView(SMSView):
         self.create_view()
 
     def create_view(self):
-        self.render_title("Appearance", "Pick a preset, then fine tune any color.")
+        self.render_title("Appearance")
 
         self.render_sections([
             self.__create_presets_section,

@@ -20,8 +20,8 @@ from src.domain.repository.SettingsRepositoryInterface import SettingsRepository
 
 
 class SMSView(ABC, Frame):
-    """Shared skeleton of every screen: a title, the folders it works on, a toolbar,
-    a status line and a body.
+    """Shared skeleton of every screen: a title, the folders it works on, a toolbar, a
+    body, and the status line at the very bottom.
 
     Subclasses call the render_* helpers they need from create_view().
     """
@@ -31,9 +31,9 @@ class SMSView(ABC, Frame):
     ROW_FOLDERS = 2
     ROW_FOLDERS_RULE = 3
     ROW_TOOLBAR = 4
-    ROW_STATUS = 5
-    ROW_BODY = 6
-    ROW_PAGER = 7
+    ROW_BODY = 5
+    ROW_PAGER = 6
+    ROW_STATUS = 7
 
     STATUS_MAX_LENGTH = 150
     PADDING = 32
@@ -87,26 +87,14 @@ class SMSView(ABC, Frame):
     def create_view(self):
         pass
 
-    def render_title(self, text: str, subtitle: str = None):
-        header = Frame(self, background=self.theme.background)
-        header.grid(row=self.ROW_TITLE, column=0, sticky="ew")
-
+    def render_title(self, text: str):
         SMSLabel(
-            container=header,
+            container=self,
             text=Typography.in_title_case(text),
             bg=self.theme.background,
             fg=self.theme.text,
             font=Typography.TITLE,
-        ).grid(row=0, column=0, sticky="w")
-
-        if subtitle is not None:
-            SMSLabel(
-                container=header,
-                text=subtitle,
-                bg=self.theme.background,
-                fg=self.theme.muted,
-                font=Typography.SMALL,
-            ).grid(row=1, column=0, sticky="w", pady=(4, 0))
+        ).grid(row=self.ROW_TITLE, column=0, sticky="w")
 
     def render_folders(self, settings_repository: SettingsRepositoryInterface, settings: dict):
         """The folders this screen works on, edited here rather than in the settings.
@@ -114,7 +102,7 @@ class SMSView(ABC, Frame):
         settings maps a setting name to its label. A setting holding a list of folders
         is rendered as an editable list, a single folder as a field with a browse button.
         The two rules around it are drawn here, see
-        .claude/recipes/application-layer.md:47.
+        .claude/recipes/application-layer.md:66.
         """
         self.folder_settings_repository = settings_repository
         self.folder_settings = settings
@@ -199,7 +187,7 @@ class SMSView(ABC, Frame):
         off with no way of reaching it.
 
         The re-flow is bound on the scrolled area and not on the view, see
-        .claude/recipes/application-layer.md:102, with add="+" so the frame keeps the
+        .claude/recipes/application-layer.md:125, with add="+" so the frame keeps the
         handler holding its own scroll region.
         """
         scroller = SMSScrollableFrame(self, self.theme)
@@ -217,6 +205,7 @@ class SMSView(ABC, Frame):
         return body
 
     def render_status(self):
+        """The last row of the screen, under the results and their pager."""
         self.current_state = SMSLabel(
             container=self,
             text="Idle",
@@ -224,7 +213,7 @@ class SMSView(ABC, Frame):
             fg=self.theme.muted,
             font=Typography.SMALL,
         )
-        self.current_state.grid(row=self.ROW_STATUS, column=0, sticky="ew", pady=(0, 14))
+        self.current_state.grid(row=self.ROW_STATUS, column=0, sticky="ew", pady=(14, 0))
 
         self.subscribe("status", self.__change_current_state)
 

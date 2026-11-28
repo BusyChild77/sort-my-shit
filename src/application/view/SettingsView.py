@@ -46,7 +46,7 @@ class SettingsView(SMSView):
         self.create_view()
 
     def create_view(self):
-        self.render_title("Settings", "Saved as soon as you change them.")
+        self.render_title("Settings")
 
         self.render_sections([
             self.__create_sorting_section,
@@ -64,19 +64,19 @@ class SettingsView(SMSView):
         self.__check_button(
             container=section.get_body(),
             setting_name="preserve_folder_tree",
-            text="Keep the original folder tree, sorting inside each level instead of flattening",
+            text="Keep the original folder tree",
         ).grid(row=0, column=0, sticky="w")
 
         self.__check_button(
             container=section.get_body(),
             setting_name="keep_original_files",
-            text="Keep the source files (copy instead of move)",
+            text="Keep the source files",
         ).grid(row=1, column=0, sticky="w")
 
         self.__check_button(
             container=section.get_body(),
             setting_name="delete_empty_source_folders",
-            text="Delete source folders left empty (only when source files are moved)",
+            text="Delete source folders left empty",
         ).grid(row=2, column=0, sticky="w")
 
         self.__check_button(
@@ -169,7 +169,7 @@ class SettingsView(SMSView):
         self.__check_button(
             container=section.get_body(),
             setting_name="check_for_updates_on_startup",
-            text="Check for a new version on startup, and offer to install it",
+            text="Check for updates on startup",
         ).grid(row=0, column=0, sticky="w")
 
         SMSButton(

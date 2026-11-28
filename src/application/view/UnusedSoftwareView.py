@@ -26,10 +26,7 @@ class UnusedSoftwareView(SMSView):
         self.create_view()
 
     def create_view(self):
-        self.render_title(
-            "Check unused software",
-            "Applications, packages and dependencies not used for the days set in Settings. What cannot be dated is left out.",
-        )
+        self.render_title("Check unused software")
         self.render_toolbar([
             ("Find unused software", self.__list_unused_software, "primary"),
         ])

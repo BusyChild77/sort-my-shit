@@ -32,10 +32,7 @@ class SortFilesView(SMSView):
         self.create_view()
 
     def create_view(self):
-        self.render_title(
-            "Sort files by type",
-            "Files are copied or moved from every source folder into the destination folder.",
-        )
+        self.render_title("Sort files by type")
         self.render_folders(self.settings_repository, {
             "source_folders": "Folders to sort",
             "destination_folder": "Destination folder",

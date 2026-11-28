@@ -30,10 +30,7 @@ class RemoveEmptyFilesView(SMSView):
         self.create_view()
 
     def create_view(self):
-        self.render_title(
-            "Remove empty files",
-            "Zero byte files found in the folders below.",
-        )
+        self.render_title("Remove empty files")
         self.render_folders(self.settings_repository, {"remove_duplicates_folders": "Folders to process"})
         self.render_toolbar([
             ("Launch analysis", self.__list_empty_files, "ghost"),

@@ -27,10 +27,7 @@ class OldFilesView(SMSView):
         self.create_view()
 
     def create_view(self):
-        self.render_title(
-            "Check old files",
-            "Files are matched by recorded access time; set the day threshold in Settings. Some filesystems do not track it.",
-        )
+        self.render_title("Check old files")
 
         self.render_folders(self.settings_repository, {"remove_duplicates_folders": "Folders to process"})
         self.render_toolbar([

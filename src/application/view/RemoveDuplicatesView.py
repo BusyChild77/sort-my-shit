@@ -33,10 +33,7 @@ class RemoveDuplicatesView(SMSView):
         self.create_view()
 
     def create_view(self):
-        self.render_title(
-            "Remove duplicates",
-            "Files are compared across every folder below, contents first when binary comparison is on.",
-        )
+        self.render_title("Remove duplicates")
         self.render_folders(self.settings_repository, {"remove_duplicates_folders": "Folders to process"})
         self.render_toolbar([
             ("Launch analysis", self.__list_duplicates, "ghost"),
