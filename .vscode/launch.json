@@ -7,6 +7,10 @@
             "type": "debugpy",
             "request": "launch",
             "program": "Main.py",
+            "python": "${workspaceFolder}/.virtual/bin/python",
+            "windows": {
+                "python": "${workspaceFolder}/.virtual/Scripts/python.exe"
+            },
             "console": "integratedTerminal",
             "envFile": "${workspaceFolder}/.vscode/.env",
         }
