@@ -119,55 +119,61 @@ class SettingsView(SMSView):
             text="Log output in logfile",
         ).grid(row=0, column=0, sticky="w")
 
+        self.__number_entry(section, 1, "log_max_size_mb", "Log file size limit (MB)", minimum=1)
+
         return section
 
     def __create_old_files_section(self, container) -> SMSSection:
         section = SMSSection(container, self.theme, "Remove old files")
-        self.__days_entry(section, "old_file_age_days", "Days without access before listing")
+        self.__number_entry(section, 0, "old_file_age_days", "Days without access before listing")
 
         return section
 
     def __create_unused_software_section(self, container) -> SMSSection:
         section = SMSSection(container, self.theme, "Check unused software")
-        self.__days_entry(section, "unused_software_age_days", "Days without use before listing")
+        self.__number_entry(section, 0, "unused_software_age_days", "Days without use before listing")
 
         return section
 
-    def __days_entry(self, section: SMSSection, setting_name: str, label: str):
-        """Only digits can be typed, and a field left empty goes back to the saved value."""
-        SMSLabel(
-            container=section.get_body(),
-            text=label,
-            bg=self.theme.background,
-            fg=self.theme.text,
-        ).grid(row=0, column=0, sticky="w", pady=(0, 4))
+    def __number_entry(self, section: SMSSection, row: int, setting_name: str, label: str, minimum: int = 0):
+        """Label at row, field under it. Only digits can be typed, and a field left empty,
+        or under minimum, goes back to the saved value."""
+        self.__label(section, row, label)
 
-        days = StringVar(self, value=str(self.settings_repository.fetch_one(setting_name)))
+        number = StringVar(self, value=str(self.settings_repository.fetch_one(setting_name)))
         entry = SMSEntry(
             container=section.get_body(),
             theme=self.theme,
-            string_var=days,
+            string_var=number,
             width=8,
-            on_submit=lambda: self.__save_days(setting_name, days),
+            on_submit=lambda: self.__save_number(setting_name, number, minimum),
         )
         entry.entry.configure(
             validate="key",
-            validatecommand=(entry.entry.register(self.__is_day_value), "%P"),
+            validatecommand=(entry.entry.register(self.__is_number), "%P"),
         )
-        entry.entry.bind("<FocusOut>", lambda event: self.__save_days(setting_name, days))
-        entry.grid(row=1, column=0, sticky="w")
+        entry.entry.bind("<FocusOut>", lambda event: self.__save_number(setting_name, number, minimum))
+        entry.grid(row=row + 1, column=0, sticky="w")
 
-    def __save_days(self, setting_name: str, days: StringVar):
-        if not days.get():
-            days.set(str(self.settings_repository.fetch_one(setting_name)))
+    def __save_number(self, setting_name: str, number: StringVar, minimum: int):
+        if not number.get() or int(number.get()) < minimum:
+            number.set(str(self.settings_repository.fetch_one(setting_name)))
             return
 
-        if int(days.get()) != self.settings_repository.fetch_one(setting_name):
-            self.settings_repository.save_one(setting_name, int(days.get()))
+        if int(number.get()) != self.settings_repository.fetch_one(setting_name):
+            self.settings_repository.save_one(setting_name, int(number.get()))
 
     @staticmethod
-    def __is_day_value(value: str) -> bool:
+    def __is_number(value: str) -> bool:
         return not value or (value.isascii() and value.isdigit())
+
+    def __label(self, section: SMSSection, row: int, text: str):
+        SMSLabel(
+            container=section.get_body(),
+            text=text,
+            bg=self.theme.background,
+            fg=self.theme.text,
+        ).grid(row=row, column=0, sticky="w", pady=(10 if row else 0, 4))
 
     def __create_updates_section(self, container) -> SMSSection:
         section = SMSSection(container, self.theme, "Updates")
@@ -200,7 +206,7 @@ class SettingsView(SMSView):
 
     def __create_support_section(self, container) -> SMSSection:
         """The line under the links stays out of the layout until a link refuses to open,
-        see .claude/recipes/application-layer.md:188."""
+        see .claude/recipes/application-layer.md:211."""
         section = SMSSection(container, self.theme, "Support")
 
         SMSLabel(

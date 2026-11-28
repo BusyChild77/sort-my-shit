@@ -1,3 +1,5 @@
+from typing import Any
+
 from src.domain.entity.Theme import Theme
 
 
@@ -43,7 +45,7 @@ class Settings:
         ],
     }
 
-    default_user_settings = {
+    default_user_settings: dict[str, Any] = {
         "theme": Theme.PRESETS[Theme.DEFAULT_PRESET],
         "source_folders": ["/path/to/folder/to/sort"],
         "destination_folder": "/path/to/destination/folder",
@@ -56,6 +58,7 @@ class Settings:
         "binary_search": True,
         "binary_search_large_files": False,
         "log_output_in_file": True,
+        "log_max_size_mb": 2,
         "check_for_updates_on_startup": True,
         "ask_before_removing_duplicates": True,
         "ask_before_removing_empty_folders": True,

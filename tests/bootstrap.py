@@ -30,6 +30,7 @@ from tests.domain.service.RemoveOldFileTest import RemoveOldFileTest
 from tests.domain.service.ResolveCategoryTest import ResolveCategoryTest
 from tests.domain.service.ResolvePictureSizeTest import ResolvePictureSizeTest
 from tests.domain.service.SortFileTest import SortFileTest
+from tests.infrastructure.logger.LogFileLoggerTest import LogFileLoggerTest
 from tests.infrastructure.repository.FileInfoRepositoryTest import FileInfoRepositoryTest
 from tests.infrastructure.repository.FileSystemRepositoryTest import FileSystemRepositoryTest
 from tests.infrastructure.repository.ImageRepositoryTest import ImageRepositoryTest
@@ -77,6 +78,7 @@ test_cases = [
     ResolveCategoryTest,
     ResolvePictureSizeTest,
     SortFileTest,
+    LogFileLoggerTest,
     FileInfoRepositoryTest,
     FileSystemRepositoryTest,
     ImageRepositoryTest,
