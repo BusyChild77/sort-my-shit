@@ -1,6 +1,7 @@
 from os import listdir, path as os_path
 
 from src.domain.entity.InstalledSoftware import InstalledSoftware
+from src.infrastructure.software.CommandRunner import CommandRunner
 from src.infrastructure.software.LastAccess import LastAccess
 from src.infrastructure.software.SoftwareCatalogInterface import SoftwareCatalogInterface
 
@@ -13,8 +14,9 @@ class PacmanCatalog(SoftwareCatalogInterface):
     LOCAL_FOLDER = "/var/lib/pacman/local"
     ROOT = "/"
 
-    def __init__(self, last_access: LastAccess):
+    def __init__(self, last_access: LastAccess, command_runner: CommandRunner):
         self.last_access = last_access
+        self.command_runner = command_runner
 
     def is_available(self) -> bool:
         return os_path.isdir(self.LOCAL_FOLDER)
@@ -38,6 +40,12 @@ class PacmanCatalog(SoftwareCatalogInterface):
     def fetch_last_used(self, software: InstalledSoftware) -> float | None:
         files = self.__sections(os_path.join(software.location, "files")).get("%FILES%", [])
         return self.last_access.latest(os_path.join(self.ROOT, path) for path in files)
+
+    def remove(self, software: list[InstalledSoftware]) -> bool:
+        """Without --cascade, pacman refuses to remove a package another one needs."""
+        return self.command_runner.execute(
+            ["pacman", "--remove", "--noconfirm"] + [item.name for item in software], as_administrator=True
+        )
 
     @staticmethod
     def __sections(file_path: str) -> dict[str, list[str]]:

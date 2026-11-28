@@ -3,6 +3,7 @@ from json import load as json_load
 from os import listdir, path as os_path
 
 from src.domain.entity.InstalledSoftware import InstalledSoftware
+from src.infrastructure.software.CommandRunner import CommandRunner
 from src.infrastructure.software.LastAccess import LastAccess
 from src.infrastructure.software.SoftwareCatalogInterface import SoftwareCatalogInterface
 
@@ -14,9 +15,11 @@ class HomebrewCatalog(SoftwareCatalogInterface):
 
     SOURCE = "Homebrew"
     CELLARS = ["/opt/homebrew/Cellar", "/usr/local/Cellar", "/home/linuxbrew/.linuxbrew/Cellar"]
+    BIN_FOLDERS = ("/opt/homebrew/bin", "/usr/local/bin", "/home/linuxbrew/.linuxbrew/bin")
 
-    def __init__(self, last_access: LastAccess):
+    def __init__(self, last_access: LastAccess, command_runner: CommandRunner):
         self.last_access = last_access
+        self.command_runner = command_runner
 
     def is_available(self) -> bool:
         return any(os_path.isdir(cellar) for cellar in self.CELLARS)
@@ -38,6 +41,15 @@ class HomebrewCatalog(SoftwareCatalogInterface):
 
     def fetch_last_used(self, software: InstalledSoftware) -> float | None:
         return self.last_access.latest_in_folder(software.location)
+
+    def remove(self, software: list[InstalledSoftware]) -> bool:
+        """brew refuses to uninstall a formula another one depends on."""
+        brew = self.command_runner.locate("brew", self.BIN_FOLDERS)
+
+        if brew is None:
+            return False
+
+        return self.command_runner.execute([brew, "uninstall"] + [item.name for item in software])
 
     def __kind(self, folder: str) -> str:
         """A dependency only when every installed version says it was not asked for: a

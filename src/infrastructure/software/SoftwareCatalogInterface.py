@@ -20,3 +20,9 @@ class SoftwareCatalogInterface(ABC):
     @abstractmethod
     def fetch_last_used(self, software: InstalledSoftware) -> float | None:
         pass
+
+    @abstractmethod
+    def remove(self, software: list[InstalledSoftware]) -> bool:
+        """Uninstall what this catalog listed, refusing rather than taking along anything
+        else that depends on it, see .claude/recipes/installed-software.md:69."""
+        pass

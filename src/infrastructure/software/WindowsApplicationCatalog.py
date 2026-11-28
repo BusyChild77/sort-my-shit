@@ -9,6 +9,7 @@ except ImportError:
     winreg = None
 
 from src.domain.entity.InstalledSoftware import InstalledSoftware
+from src.infrastructure.software.CommandRunner import CommandRunner
 from src.infrastructure.software.LastAccess import LastAccess
 from src.infrastructure.software.SoftwareCatalogInterface import SoftwareCatalogInterface
 from src.infrastructure.software.WindowsUserAssist import WindowsUserAssist
@@ -33,10 +34,12 @@ class WindowsApplicationCatalog(SoftwareCatalogInterface):
     UPDATE_RELEASE_TYPES = {"Update", "Hotfix", "Security Update", "Service Pack"}
     UNINSTALLER_PREFIXES = ("unins", "uninst")
 
-    def __init__(self, last_access: LastAccess, user_assist: WindowsUserAssist):
+    def __init__(self, last_access: LastAccess, user_assist: WindowsUserAssist, command_runner: CommandRunner):
         self.last_access = last_access
         self.user_assist = user_assist
+        self.command_runner = command_runner
         self.executables = {}
+        self.uninstallers = {}
         self.last_runs = {}
         self.tracks_last_access = False
 
@@ -45,6 +48,7 @@ class WindowsApplicationCatalog(SoftwareCatalogInterface):
 
     def fetch_all(self) -> list[InstalledSoftware]:
         self.executables = {}
+        self.uninstallers = {}
         self.last_runs = self.user_assist.last_runs()
         self.tracks_last_access = self.__tracks_last_access()
         installed = []
@@ -57,6 +61,7 @@ class WindowsApplicationCatalog(SoftwareCatalogInterface):
                 if self.__is_application(values) and name not in names:
                     names.add(name)
                     self.executables[location] = self.__executables(values)
+                    self.uninstallers[location] = values.get("QuietUninstallString") or values.get("UninstallString")
                     installed.append(InstalledSoftware(name, InstalledSoftware.APPLICATION, self.SOURCE, location))
 
         return installed
@@ -69,6 +74,19 @@ class WindowsApplicationCatalog(SoftwareCatalogInterface):
             dates.append(self.last_access.latest(executables))
 
         return max((date for date in dates if date is not None), default=None)
+
+    def remove(self, software: list[InstalledSoftware]) -> bool:
+        """Each application's own uninstaller, the one Apps & features runs. Windows
+        asks for an administrator itself when the uninstaller needs one."""
+        return all([self.__uninstall(item) for item in software])
+
+    def __uninstall(self, software: InstalledSoftware) -> bool:
+        uninstaller = self.uninstallers.get(software.location)
+
+        if not isinstance(uninstaller, str) or not uninstaller.strip():
+            return False
+
+        return self.command_runner.execute(uninstaller)
 
     def __is_application(self, values: dict) -> bool:
         return (

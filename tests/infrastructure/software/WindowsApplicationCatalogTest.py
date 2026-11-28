@@ -6,6 +6,7 @@ from unittest import TestCase
 from unittest.mock import Mock, patch
 
 from src.domain.entity.InstalledSoftware import InstalledSoftware
+from src.infrastructure.software.CommandRunner import CommandRunner
 from src.infrastructure.software.LastAccess import LastAccess
 from src.infrastructure.software.WindowsApplicationCatalog import WindowsApplicationCatalog
 from src.infrastructure.software.WindowsUserAssist import WindowsUserAssist
@@ -25,7 +26,9 @@ class WindowsApplicationCatalogTest(TestCase):
 
         self.user_assist = Mock(WindowsUserAssist)
         self.user_assist.last_runs.return_value = {}
-        self.catalog = WindowsApplicationCatalog(LastAccess(), self.user_assist)
+        self.command_runner = Mock(CommandRunner)
+        self.command_runner.execute.return_value = True
+        self.catalog = WindowsApplicationCatalog(LastAccess(), self.user_assist, self.command_runner)
 
     def tearDown(self):
         rmtree(self.root_folder, ignore_errors=True)
@@ -76,6 +79,24 @@ class WindowsApplicationCatalogTest(TestCase):
         self.__given_installed_in_folder(None)
 
         self.assertIsNone(self.catalog.fetch_last_used(self.catalog.fetch_all()[0]))
+
+    def test_given_an_application_with_a_quiet_uninstaller_when_removing_then_that_one_runs(self):
+        self.__given_registry({
+            self.MACHINE + "\\GIMP": {
+                "DisplayName": "GIMP",
+                "UninstallString": "C:\\GIMP\\uninstall.exe",
+                "QuietUninstallString": "C:\\GIMP\\uninstall.exe /S",
+            },
+        })
+
+        self.assertTrue(self.catalog.remove(self.catalog.fetch_all()))
+        self.command_runner.execute.assert_called_once_with("C:\\GIMP\\uninstall.exe /S")
+
+    def test_given_an_application_with_no_uninstaller_when_removing_then_nothing_runs_and_the_removal_fails(self):
+        self.__given_registry({self.MACHINE + "\\GIMP": {"DisplayName": "GIMP"}})
+
+        self.assertFalse(self.catalog.remove(self.catalog.fetch_all()))
+        self.command_runner.execute.assert_not_called()
 
     def __given_installed_in_folder(self, ntfs_disable_last_access_update: int | None):
         executable = Path(self.root_folder, "app.exe")

@@ -5,6 +5,7 @@ from subprocess import run
 from sys import platform
 
 from src.domain.entity.InstalledSoftware import InstalledSoftware
+from src.infrastructure.software.CommandRunner import CommandRunner
 from src.infrastructure.software.LastAccess import LastAccess
 from src.infrastructure.software.SoftwareCatalogInterface import SoftwareCatalogInterface
 
@@ -21,8 +22,9 @@ class MacApplicationCatalog(SoftwareCatalogInterface):
     SPOTLIGHT_DATE_FORMAT = "%Y-%m-%d %H:%M:%S %z"
     TIMEOUT = 30
 
-    def __init__(self, last_access: LastAccess):
+    def __init__(self, last_access: LastAccess, command_runner: CommandRunner):
         self.last_access = last_access
+        self.command_runner = command_runner
 
     def is_available(self) -> bool:
         return platform == "darwin"
@@ -44,6 +46,16 @@ class MacApplicationCatalog(SoftwareCatalogInterface):
         ]
 
         return max((date for date in dates if date is not None), default=None)
+
+    def remove(self, software: list[InstalledSoftware]) -> bool:
+        """Moved to the Trash through Finder, which asks for an administrator when the
+        bundle needs one and leaves the application there to be put back."""
+        return all([self.command_runner.execute(["osascript", "-e", self.__trash_script(item.location)]) for item in software])
+
+    @staticmethod
+    def __trash_script(bundle: str) -> str:
+        quoted = bundle.replace("\\", "\\\\").replace('"', '\\"')
+        return f'tell application "Finder" to delete (POSIX file "{quoted}")'
 
     def __spotlight_last_used(self, bundle: str) -> float | None:
         """mdls writes (null) for an app never opened, or one Spotlight does not index."""

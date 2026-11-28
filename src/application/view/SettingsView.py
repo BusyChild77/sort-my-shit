@@ -130,7 +130,7 @@ class SettingsView(SMSView):
         return section
 
     def __create_unused_software_section(self, container) -> SMSSection:
-        section = SMSSection(container, self.theme, "Check unused software")
+        section = SMSSection(container, self.theme, "Remove unused software")
         self.__number_entry(section, 0, "unused_software_age_days", "Days without use before listing")
 
         return section

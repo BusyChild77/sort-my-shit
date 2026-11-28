@@ -64,3 +64,18 @@ class InstalledSoftwareRepository(InstalledSoftwareRepositoryInterface):
         except self.FAILURES as failure:
             self.event_manager.trigger("output", f"Could not tell when {software.name} was last used: {failure}")
             return None
+
+    def remove(self, software: list[InstalledSoftware]) -> bool:
+        """Every piece of software given comes from one source, the domain groups them."""
+        source = software[0].source
+
+        try:
+            removed = self.catalogs[source].remove(software)
+        except self.FAILURES as failure:
+            self.event_manager.trigger("output", f"Could not remove software with {source}: {failure}")
+            return False
+
+        if not removed:
+            self.event_manager.trigger("output", f"{source} did not remove everything it was asked to")
+
+        return removed

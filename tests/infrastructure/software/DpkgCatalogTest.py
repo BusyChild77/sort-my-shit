@@ -2,8 +2,10 @@ from os import chmod, utime
 from pathlib import Path
 from shutil import rmtree
 from unittest import TestCase
+from unittest.mock import Mock
 
 from src.domain.entity.InstalledSoftware import InstalledSoftware
+from src.infrastructure.software.CommandRunner import CommandRunner
 from src.infrastructure.software.DpkgCatalog import DpkgCatalog
 from src.infrastructure.software.LastAccess import LastAccess
 
@@ -14,7 +16,8 @@ class DpkgCatalogTest(TestCase):
         rmtree(self.root_folder, ignore_errors=True)
         Path(self.root_folder, "info").mkdir(parents=True, exist_ok=True)
 
-        self.catalog = DpkgCatalog(LastAccess())
+        self.command_runner = Mock(CommandRunner)
+        self.catalog = DpkgCatalog(LastAccess(), self.command_runner)
         self.catalog.INFO_FOLDER = self.root_folder + "/info"
         self.catalog.EXTENDED_STATES = self.root_folder + "/extended_states"
 
@@ -52,6 +55,16 @@ class DpkgCatalogTest(TestCase):
         self.__given_package("fonts-noto", [self.__create("usr/share/fonts/noto.ttf", 9000)])
 
         self.assertIsNone(self.catalog.fetch_last_used(self.catalog.fetch_all()[0]))
+
+    def test_given_packages_to_remove_when_removing_then_dpkg_is_asked_as_administrator_and_apt_is_not(self):
+        """apt-get --yes removes whatever depends on a package along with it; dpkg
+        refuses to, and the user only ever agreed to remove what they ticked."""
+        self.command_runner.execute.return_value = True
+        gimp = InstalledSoftware("gimp", InstalledSoftware.PACKAGE, DpkgCatalog.SOURCE, "gimp.list")
+        babl = InstalledSoftware("babl", InstalledSoftware.DEPENDENCY, DpkgCatalog.SOURCE, "babl.list")
+
+        self.assertTrue(self.catalog.remove([gimp, babl]))
+        self.command_runner.execute.assert_called_once_with(["dpkg", "--remove", "gimp", "babl"], as_administrator=True)
 
     def __given_package(self, name: str, files: list = ()):
         Path(self.catalog.INFO_FOLDER, name + ".list").write_text("".join(path + "\n" for path in files))

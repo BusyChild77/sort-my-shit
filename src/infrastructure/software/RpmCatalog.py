@@ -2,6 +2,7 @@ from shutil import which
 from subprocess import run
 
 from src.domain.entity.InstalledSoftware import InstalledSoftware
+from src.infrastructure.software.CommandRunner import CommandRunner
 from src.infrastructure.software.LastAccess import LastAccess
 from src.infrastructure.software.SoftwareCatalogInterface import SoftwareCatalogInterface
 
@@ -16,8 +17,9 @@ class RpmCatalog(SoftwareCatalogInterface):
     QUERY = ["rpm", "--query", "--all", "--queryformat", "[%{NAME}\t%{FILENAMES}\n]"]
     TIMEOUT = 300
 
-    def __init__(self, last_access: LastAccess):
+    def __init__(self, last_access: LastAccess, command_runner: CommandRunner):
         self.last_access = last_access
+        self.command_runner = command_runner
         self.files = {}
 
     def is_available(self) -> bool:
@@ -37,3 +39,9 @@ class RpmCatalog(SoftwareCatalogInterface):
 
     def fetch_last_used(self, software: InstalledSoftware) -> float | None:
         return self.last_access.latest(self.files.get(software.location, []))
+
+    def remove(self, software: list[InstalledSoftware]) -> bool:
+        """rpm rather than dnf or zypper, which remove the dependants along with it."""
+        return self.command_runner.execute(
+            ["rpm", "--erase"] + [item.location for item in software], as_administrator=True
+        )

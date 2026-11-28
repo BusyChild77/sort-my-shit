@@ -62,6 +62,25 @@ class InstalledSoftwareRepositoryTest(TestCase):
         self.assertIsNone(self.repository.fetch_last_used(gimp))
         self.event_manager.trigger.assert_called_once_with("output", "Could not tell when gimp was last used: denied")
 
+    def test_given_software_when_removing_it_then_the_catalog_that_listed_it_removes_it(self):
+        gimp, babl = self.__software("gimp", DpkgCatalog.SOURCE), self.__software("babl", DpkgCatalog.SOURCE)
+        self.catalogs[DpkgCatalog.SOURCE].remove.return_value = True
+
+        self.assertTrue(self.repository.remove([gimp, babl]))
+        self.catalogs[DpkgCatalog.SOURCE].remove.assert_called_once_with([gimp, babl])
+
+    def test_given_a_catalog_that_refuses_when_removing_then_the_removal_fails_and_says_so(self):
+        """dpkg refuses to remove a package another one depends on."""
+        self.catalogs[DpkgCatalog.SOURCE].remove.return_value = False
+
+        self.assertFalse(self.repository.remove([self.__software("libc6", DpkgCatalog.SOURCE)]))
+        self.event_manager.trigger.assert_called_once_with("output", "dpkg did not remove everything it was asked to")
+
+    def test_given_a_catalog_that_raises_when_removing_then_the_removal_fails_without_raising(self):
+        self.catalogs[RpmCatalog.SOURCE].remove.side_effect = TimeoutExpired("rpm", 300)
+
+        self.assertFalse(self.repository.remove([self.__software("gimp", RpmCatalog.SOURCE)]))
+
     @staticmethod
     def __software(name: str, source: str) -> InstalledSoftware:
         return InstalledSoftware(name, InstalledSoftware.PACKAGE, source, name)

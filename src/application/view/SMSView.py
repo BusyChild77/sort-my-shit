@@ -10,6 +10,7 @@ from src.application.component.SMSLabel import SMSLabel
 from src.application.component.SMSMessageDialog import SMSMessageDialog
 from src.application.component.SMSPager import SMSPager
 from src.application.component.SMSScrollableFrame import SMSScrollableFrame
+from src.application.component.SMSSelectableCard import SMSSelectableCard
 from src.application.component.SMSSeparator import SMSSeparator
 from src.application.service.EventBridge import EventBridge
 from src.application.service.EventManager import EventManager
@@ -22,7 +23,7 @@ from src.domain.repository.SettingsRepositoryInterface import SettingsRepository
 
 class SMSView(ABC, Frame):
     """Shared skeleton of every screen: a title, the folders it works on, a toolbar, a
-    body, and the status line at the very bottom.
+    notice, a body, and the status line at the very bottom.
 
     Subclasses call the render_* helpers they need from create_view().
     """
@@ -32,9 +33,10 @@ class SMSView(ABC, Frame):
     ROW_FOLDERS = 2
     ROW_FOLDERS_RULE = 3
     ROW_TOOLBAR = 4
-    ROW_BODY = 5
-    ROW_PAGER = 6
-    ROW_STATUS = 7
+    ROW_NOTICE = 5
+    ROW_BODY = 6
+    ROW_PAGER = 7
+    ROW_STATUS = 8
 
     STATUS_MAX_LENGTH = 150
     PADDING = 32
@@ -64,6 +66,7 @@ class SMSView(ABC, Frame):
         self.pagination = None
         self.results = []
         self.create_card = None
+        self.selection = set()
         self.folders = None
         self.folder_settings = {}
         self.folder_settings_repository = None
@@ -207,6 +210,19 @@ class SMSView(ABC, Frame):
 
         return body
 
+    def render_notice(self, text: str):
+        """A line under the toolbar that has to be read before acting, in the accent
+        color. It wraps rather than widening the screen."""
+        notice = SMSLabel(
+            container=self,
+            text=text,
+            bg=self.theme.background,
+            fg=self.theme.accent,
+            font=Typography.SMALL,
+        )
+        notice.grid(row=self.ROW_NOTICE, column=0, sticky="ew", pady=(0, 12))
+        notice.bind("<Configure>", lambda event: notice.config(wraplength=event.width))
+
     def render_status(self):
         """The last row of the screen, under the results and their pager."""
         self.current_state = SMSLabel(
@@ -247,8 +263,24 @@ class SMSView(ABC, Frame):
         """
         self.results = items
         self.create_card = create_card
+        self.selection = set()
         self.pagination = Pagination(len(items))
 
+        self.__show_page()
+
+    def render_selectable_results(self, items: list, describe: Callable):
+        """render_results with a box to tick on each card. describe takes an item and
+        returns its text and its badge. What is ticked is kept across pages, see
+        selected()."""
+        self.render_results(items, lambda item: self.__create_selectable_card(item, describe))
+
+    def selected(self) -> list:
+        return [item for item in self.results if id(item) in self.selection]
+
+    def select_all(self):
+        """Ticks every result, or unticks them all when they already are."""
+        everything = {id(item) for item in self.results}
+        self.selection = set() if self.selection == everything else everything
         self.__show_page()
 
     def subscribe(self, event_name: str, listener):
@@ -291,6 +323,24 @@ class SMSView(ABC, Frame):
 
         self.pager.show(self.pagination)
         self.pager.grid()
+
+    def __create_selectable_card(self, item, describe: Callable) -> SMSSelectableCard:
+        text, badge = describe(item)
+
+        return SMSSelectableCard(
+            self.body.get_interior(),
+            theme=self.theme,
+            text=text,
+            badge=badge,
+            selected=id(item) in self.selection,
+            on_toggle=lambda checked: self.__toggle(id(item), checked),
+        )
+
+    def __toggle(self, key: int, checked: bool):
+        if checked:
+            self.selection.add(key)
+        else:
+            self.selection.discard(key)
 
     def __cancel(self):
         self.task_runner.cancel()

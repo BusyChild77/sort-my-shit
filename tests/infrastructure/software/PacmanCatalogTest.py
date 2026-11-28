@@ -2,8 +2,10 @@ from os import chmod, utime
 from pathlib import Path
 from shutil import rmtree
 from unittest import TestCase
+from unittest.mock import Mock
 
 from src.domain.entity.InstalledSoftware import InstalledSoftware
+from src.infrastructure.software.CommandRunner import CommandRunner
 from src.infrastructure.software.LastAccess import LastAccess
 from src.infrastructure.software.PacmanCatalog import PacmanCatalog
 
@@ -15,7 +17,8 @@ class PacmanCatalogTest(TestCase):
         Path(self.root_folder, "local").mkdir(parents=True, exist_ok=True)
         Path(self.root_folder, "local", "ALPM_DB_VERSION").write_text("9\n")
 
-        self.catalog = PacmanCatalog(LastAccess())
+        self.command_runner = Mock(CommandRunner)
+        self.catalog = PacmanCatalog(LastAccess(), self.command_runner)
         self.catalog.LOCAL_FOLDER = self.root_folder + "/local"
         self.catalog.ROOT = self.root_folder
 
@@ -43,6 +46,15 @@ class PacmanCatalogTest(TestCase):
         )
 
         self.assertEqual(self.catalog.fetch_last_used(self.catalog.fetch_all()[0]), 1000)
+
+    def test_given_packages_to_remove_when_removing_then_pacman_removes_them_without_cascading(self):
+        self.command_runner.execute.return_value = True
+        gimp = InstalledSoftware("gimp", InstalledSoftware.PACKAGE, PacmanCatalog.SOURCE, "/local/gimp-2.10-1")
+
+        self.assertTrue(self.catalog.remove([gimp]))
+        self.command_runner.execute.assert_called_once_with(
+            ["pacman", "--remove", "--noconfirm", "gimp"], as_administrator=True
+        )
 
     def __given_package(self, folder: str, description: str, files: str = "%FILES%\n"):
         Path(self.catalog.LOCAL_FOLDER, folder).mkdir()

@@ -3,8 +3,10 @@ from os import chmod, utime
 from pathlib import Path
 from shutil import rmtree
 from unittest import TestCase
+from unittest.mock import Mock
 
 from src.domain.entity.InstalledSoftware import InstalledSoftware
+from src.infrastructure.software.CommandRunner import CommandRunner
 from src.infrastructure.software.HomebrewCatalog import HomebrewCatalog
 from src.infrastructure.software.LastAccess import LastAccess
 
@@ -15,7 +17,8 @@ class HomebrewCatalogTest(TestCase):
         rmtree(self.root_folder, ignore_errors=True)
         Path(self.root_folder, "Cellar").mkdir(parents=True, exist_ok=True)
 
-        self.catalog = HomebrewCatalog(LastAccess())
+        self.command_runner = Mock(CommandRunner)
+        self.catalog = HomebrewCatalog(LastAccess(), self.command_runner)
         self.catalog.CELLARS = [self.root_folder + "/Cellar", self.root_folder + "/Missing"]
 
     def tearDown(self):
@@ -45,6 +48,22 @@ class HomebrewCatalogTest(TestCase):
         self.__create(new + "/bin/wget", 1000)
 
         self.assertEqual(self.catalog.fetch_last_used(self.catalog.fetch_all()[0]), 2000)
+
+    def test_given_formulae_to_remove_when_removing_then_brew_uninstalls_them_from_where_it_was_found(self):
+        self.command_runner.locate.return_value = "/opt/homebrew/bin/brew"
+        self.command_runner.execute.return_value = True
+        wget = InstalledSoftware("wget", InstalledSoftware.PACKAGE, HomebrewCatalog.SOURCE, "/Cellar/wget")
+
+        self.assertTrue(self.catalog.remove([wget]))
+        self.command_runner.locate.assert_called_once_with("brew", HomebrewCatalog.BIN_FOLDERS)
+        self.command_runner.execute.assert_called_once_with(["/opt/homebrew/bin/brew", "uninstall", "wget"])
+
+    def test_given_brew_cannot_be_found_when_removing_then_nothing_runs_and_the_removal_fails(self):
+        self.command_runner.locate.return_value = None
+        wget = InstalledSoftware("wget", InstalledSoftware.PACKAGE, HomebrewCatalog.SOURCE, "/Cellar/wget")
+
+        self.assertFalse(self.catalog.remove([wget]))
+        self.command_runner.execute.assert_not_called()
 
     def __install(self, formula: str, version: str, receipt: dict) -> str:
         folder = Path(self.root_folder, "Cellar", formula, version)

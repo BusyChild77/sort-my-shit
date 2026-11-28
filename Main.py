@@ -27,6 +27,7 @@ from src.domain.service.remove.RemoveDuplicate import RemoveDuplicate
 from src.domain.service.remove.RemoveEmptyFile import RemoveEmptyFile
 from src.domain.service.remove.RemoveEmptyFolder import RemoveEmptyFolder
 from src.domain.service.remove.RemoveOldFile import RemoveOldFile
+from src.domain.service.remove.RemoveSoftware import RemoveSoftware
 from src.domain.service.sort.PlanSort import PlanSort
 from src.domain.service.sort.ResolveCategory import ResolveCategory
 from src.domain.service.sort.ResolveDestinationPath import ResolveDestinationPath
@@ -79,6 +80,7 @@ class SortMyShit:
         ListOldFiles,
         InstalledSoftwareRepository,
         ListUnusedSoftware,
+        RemoveSoftware,
         RemoveEmptyFolder,
         RemoveEmptyFile,
         RemoveDuplicate,
