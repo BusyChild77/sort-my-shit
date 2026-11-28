@@ -26,7 +26,7 @@ class SMSRenderer:
     WINDOW_MINIMUM_WIDTH = 1180
     WINDOW_MINIMUM_HEIGHT = 700
 
-    ACTION_ENTRIES = 8
+    ACTION_ENTRIES = 9
 
     NAVIGATION = [
         ("sort_files", "Sort files", "S"),
@@ -36,6 +36,7 @@ class SMSRenderer:
         ("old_files", "Remove old files", "O"),
         ("unused_software", "Remove unused software", "U"),
         ("stale_dependencies", "Remove stale dependencies", "T"),
+        ("software_updates", "Update software", "G"),
         ("console", "Console", "C"),
         ("settings", "Settings", "P"),
         ("appearance", "Appearance", "A"),

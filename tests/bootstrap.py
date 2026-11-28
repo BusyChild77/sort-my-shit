@@ -32,12 +32,14 @@ from tests.domain.service.RemoveStaleDependencyTest import RemoveStaleDependency
 from tests.domain.service.ResolveCategoryTest import ResolveCategoryTest
 from tests.domain.service.ResolvePictureSizeTest import ResolvePictureSizeTest
 from tests.domain.service.SortFileTest import SortFileTest
+from tests.domain.service.UpdateSoftwareTest import UpdateSoftwareTest
 from tests.infrastructure.logger.LogFileLoggerTest import LogFileLoggerTest
 from tests.infrastructure.repository.FileInfoRepositoryTest import FileInfoRepositoryTest
 from tests.infrastructure.repository.FileSystemRepositoryTest import FileSystemRepositoryTest
 from tests.infrastructure.repository.ImageRepositoryTest import ImageRepositoryTest
 from tests.infrastructure.repository.InstalledSoftwareRepositoryTest import InstalledSoftwareRepositoryTest
 from tests.infrastructure.repository.SettingsRepositoryTest import SettingsRepositoryTest
+from tests.infrastructure.repository.SoftwareUpdateRepositoryTest import SoftwareUpdateRepositoryTest
 from tests.infrastructure.repository.StaleDependencyRepositoryTest import StaleDependencyRepositoryTest
 from tests.infrastructure.RunDirectoryTest import RunDirectoryTest
 from tests.infrastructure.software.CommandRunnerTest import CommandRunnerTest
@@ -53,6 +55,16 @@ from tests.infrastructure.software.stale.DnfUnneededTest import DnfUnneededTest
 from tests.infrastructure.software.stale.HomebrewAutoremoveTest import HomebrewAutoremoveTest
 from tests.infrastructure.software.stale.PacmanOrphansTest import PacmanOrphansTest
 from tests.infrastructure.software.stale.SnapDisabledRevisionsTest import SnapDisabledRevisionsTest
+from tests.infrastructure.software.update.AptUpdatesTest import AptUpdatesTest
+from tests.infrastructure.software.update.DnfUpdatesTest import DnfUpdatesTest
+from tests.infrastructure.software.update.FlatpakUpdatesTest import FlatpakUpdatesTest
+from tests.infrastructure.software.update.HomebrewUpdatesTest import HomebrewUpdatesTest
+from tests.infrastructure.software.update.NpmUpdatesTest import NpmUpdatesTest
+from tests.infrastructure.software.update.PacmanUpdatesTest import PacmanUpdatesTest
+from tests.infrastructure.software.update.PipUpdatesTest import PipUpdatesTest
+from tests.infrastructure.software.update.SnapUpdatesTest import SnapUpdatesTest
+from tests.infrastructure.software.update.WingetUpdatesTest import WingetUpdatesTest
+from tests.infrastructure.software.update.YarnUpdatesTest import YarnUpdatesTest
 from tests.infrastructure.software.WindowsApplicationCatalogTest import WindowsApplicationCatalogTest
 from tests.infrastructure.software.WindowsUserAssistTest import WindowsUserAssistTest
 
@@ -89,12 +101,14 @@ test_cases = [
     ResolveCategoryTest,
     ResolvePictureSizeTest,
     SortFileTest,
+    UpdateSoftwareTest,
     LogFileLoggerTest,
     FileInfoRepositoryTest,
     FileSystemRepositoryTest,
     ImageRepositoryTest,
     InstalledSoftwareRepositoryTest,
     SettingsRepositoryTest,
+    SoftwareUpdateRepositoryTest,
     StaleDependencyRepositoryTest,
     RunDirectoryTest,
     CommandRunnerTest,
@@ -110,6 +124,16 @@ test_cases = [
     HomebrewAutoremoveTest,
     PacmanOrphansTest,
     SnapDisabledRevisionsTest,
+    AptUpdatesTest,
+    DnfUpdatesTest,
+    FlatpakUpdatesTest,
+    HomebrewUpdatesTest,
+    NpmUpdatesTest,
+    PacmanUpdatesTest,
+    PipUpdatesTest,
+    SnapUpdatesTest,
+    WingetUpdatesTest,
+    YarnUpdatesTest,
     WindowsApplicationCatalogTest,
     WindowsUserAssistTest,
 ]
