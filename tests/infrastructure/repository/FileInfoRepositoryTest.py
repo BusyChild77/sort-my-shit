@@ -142,6 +142,24 @@ class FileInfoRepositoryTest(TestCase):
         with self.assertRaises(OSError):
             self.file_info_repository.fetch_digest(str(Path(self.root_folder, "gone.pdf")))
 
+    def test_given_one_file_when_fetching_it_without_reading_then_it_carries_its_access_time_and_is_never_opened(self):
+        """Asked again at removal time, where opening it would make it look used."""
+        self.__create_file("report.pdf", "TEST_FILE_CONTENT")
+        utime(self.root_folder + "/report.pdf", (1000000000, 1000000000))
+
+        with patch("builtins.open") as opened:
+            file = self.file_info_repository.fetch_one_without_reading(self.root_folder + "/report.pdf")
+
+        opened.assert_not_called()
+        self.assertEqual((file.size, file.last_accessed), (len("TEST_FILE_CONTENT"), 1000000000))
+
+    def test_given_a_file_gone_or_turned_into_a_link_when_fetching_it_without_reading_then_there_is_nothing(self):
+        self.__create_file("report.pdf", "TEST_FILE_CONTENT")
+        Path(self.root_folder, "link.pdf").symlink_to(Path(self.root_folder, "report.pdf"))
+
+        self.assertIsNone(self.file_info_repository.fetch_one_without_reading(self.root_folder + "/gone.pdf"))
+        self.assertIsNone(self.file_info_repository.fetch_one_without_reading(self.root_folder + "/link.pdf"))
+
     def __create_file(self, relative_path: str, contents: str):
         file_path = Path(self.root_folder, relative_path)
         file_path.parent.mkdir(parents=True, exist_ok=True)

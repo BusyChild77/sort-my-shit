@@ -122,7 +122,7 @@ class SettingsView(SMSView):
         return section
 
     def __create_old_files_section(self, container) -> SMSSection:
-        section = SMSSection(container, self.theme, "Check old files")
+        section = SMSSection(container, self.theme, "Remove old files")
         self.__days_entry(section, "old_file_age_days", "Days without access before listing")
 
         return section

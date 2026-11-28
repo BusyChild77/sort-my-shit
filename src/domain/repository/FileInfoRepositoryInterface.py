@@ -18,6 +18,12 @@ class FileInfoRepositoryInterface(ABC):
         pass
 
     @abstractmethod
+    def fetch_one_without_reading(self, full_path: str) -> FileInfo | None:
+        """Size and access time of one file, without opening it. None when it is gone,
+        or is no longer a regular file."""
+        pass
+
+    @abstractmethod
     def fetch_one(
         self, full_path: str, with_full_contents: bool = False, read_mode: str = "rb"
     ) -> FileInfo:

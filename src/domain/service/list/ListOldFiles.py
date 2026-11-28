@@ -28,17 +28,15 @@ class ListOldFiles:
 
     def list_files_not_accessed(self) -> list[FileInfo]:
         """Oldest first. The files are never opened, see
-        .claude/recipes/domain-layer.md:109."""
-        days = self.settings_repository.fetch_one("old_file_age_days")
-        if not isinstance(days, int) or isinstance(days, bool) or days < 0:
-            raise ValueError("old_file_age_days must be a non-negative integer")
+        .claude/recipes/domain-layer.md:119."""
+        days = self.__days()
 
         self.event_manager.trigger("status", "Fetching files")
 
         folders, unreadable = self.folder_check.readable(
             self.settings_repository.fetch_one("remove_duplicates_folders")
         )
-        old_files = self.__collect(folders, time() - days * self.SECONDS_PER_DAY)
+        old_files = self.__collect(folders, self.cutoff())
         old_files.sort(key=lambda file: file.last_accessed)
 
         if self.cancellation.is_cancelled():
@@ -52,6 +50,17 @@ class ListOldFiles:
         )
 
         return old_files
+
+    def cutoff(self) -> float:
+        """A file last accessed before this timestamp is old."""
+        return time() - self.__days() * self.SECONDS_PER_DAY
+
+    def __days(self) -> int:
+        days = self.settings_repository.fetch_one("old_file_age_days")
+        if not isinstance(days, int) or isinstance(days, bool) or days < 0:
+            raise ValueError("old_file_age_days must be a non-negative integer")
+
+        return days
 
     def __collect(self, folders: list[str], cutoff: float) -> list[FileInfo]:
         """A folder picked along with one inside it lists the same file twice."""

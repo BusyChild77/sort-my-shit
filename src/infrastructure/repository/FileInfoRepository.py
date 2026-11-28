@@ -38,28 +38,38 @@ class FileInfoRepository(FileInfoRepositoryInterface):
 
     def fetch_all_without_reading(self, folder_path: str) -> list[FileInfo]:
         """Size and access time only, with no partial contents. Opening a file stamps
-        its access time with now, see .claude/recipes/infrastructure-layer.md:55."""
+        its access time with now, see .claude/recipes/infrastructure-layer.md:74."""
         all_files = []
 
         for file_full_path in self.__list_file_paths(folder_path):
-            if not self.__is_regular_file(file_full_path):
-                continue
+            file_info = self.__stat(file_full_path)
 
-            try:
-                stat = os_stat(file_full_path)
-            except OSError as failure:
-                self.event_manager.trigger("output", f"Skipping unreadable file {file_full_path}: {failure}")
-                continue
-
-            all_files.append(FileInfo(
-                full_path=file_full_path,
-                file_name=os_path.basename(file_full_path),
-                size=stat.st_size,
-                partial_contents=None,
-                last_accessed=stat.st_atime,
-            ))
+            if file_info is not None:
+                all_files.append(file_info)
 
         return all_files
+
+    def fetch_one_without_reading(self, full_path: str) -> FileInfo | None:
+        """Never opens the file either, see .claude/recipes/infrastructure-layer.md:74."""
+        return self.__stat(full_path)
+
+    def __stat(self, file_full_path: str) -> FileInfo | None:
+        if not self.__is_regular_file(file_full_path):
+            return None
+
+        try:
+            stat = os_stat(file_full_path)
+        except OSError as failure:
+            self.event_manager.trigger("output", f"Skipping unreadable file {file_full_path}: {failure}")
+            return None
+
+        return FileInfo(
+            full_path=file_full_path,
+            file_name=os_path.basename(file_full_path),
+            size=stat.st_size,
+            partial_contents=None,
+            last_accessed=stat.st_atime,
+        )
 
     def fetch_one(
         self, full_path: str, with_full_contents: bool = False, read_mode: str = "rb"

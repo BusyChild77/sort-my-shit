@@ -33,7 +33,7 @@ class SMSRenderer:
         ("remove_duplicates", "Remove duplicates", "D"),
         ("remove_empty_files", "Remove empty files", "I"),
         ("remove_empty_folders", "Remove empty folders", "F"),
-        ("old_files", "Check old files", "O"),
+        ("old_files", "Remove old files", "O"),
         ("unused_software", "Check unused software", "U"),
         ("console", "Console", "C"),
         ("settings", "Settings", "P"),

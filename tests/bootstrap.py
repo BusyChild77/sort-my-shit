@@ -3,6 +3,7 @@ from unittest import TestLoader, TestSuite, TextTestRunner
 from tests.application.component.SMSColorDialogTest import SMSColorDialogTest
 from tests.application.service.DesktopIdentityTest import DesktopIdentityTest
 from tests.application.service.DonationTest import DonationTest
+from tests.application.service.ElapsedTest import ElapsedTest
 from tests.application.service.FontProviderTest import FontProviderTest
 from tests.application.service.IconProviderTest import IconProviderTest
 from tests.application.service.OtherProjectTest import OtherProjectTest
@@ -25,6 +26,7 @@ from tests.domain.service.PlanSortTest import PlanSortTest
 from tests.domain.service.RemoveDuplicateTest import RemoveDuplicateTest
 from tests.domain.service.RemoveEmptyFileTest import RemoveEmptyFileTest
 from tests.domain.service.RemoveEmptyFolderTest import RemoveEmptyFolderTest
+from tests.domain.service.RemoveOldFileTest import RemoveOldFileTest
 from tests.domain.service.ResolveCategoryTest import ResolveCategoryTest
 from tests.domain.service.ResolvePictureSizeTest import ResolvePictureSizeTest
 from tests.domain.service.SortFileTest import SortFileTest
@@ -48,6 +50,7 @@ test_cases = [
     SMSColorDialogTest,
     DesktopIdentityTest,
     DonationTest,
+    ElapsedTest,
     FontProviderTest,
     IconProviderTest,
     OtherProjectTest,
@@ -70,6 +73,7 @@ test_cases = [
     RemoveDuplicateTest,
     RemoveEmptyFileTest,
     RemoveEmptyFolderTest,
+    RemoveOldFileTest,
     ResolveCategoryTest,
     ResolvePictureSizeTest,
     SortFileTest,
