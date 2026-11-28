@@ -1,7 +1,8 @@
-from tkinter import Frame, StringVar, filedialog
+from tkinter import Frame, StringVar
 
 from src.application.component.SMSButton import SMSButton
 from src.application.component.SMSEntry import SMSEntry
+from src.application.component.SMSFolderDialog import SMSFolderDialog
 from src.application.component.SMSLabel import SMSLabel
 from src.domain.entity.Theme import Theme
 
@@ -19,6 +20,7 @@ class SMSInputWithLabel(Frame):
     ):
         super().__init__(master=container, background=theme.background)
         self.columnconfigure(0, weight=1)
+        self.theme = theme
 
         SMSLabel(
             container=self,
@@ -43,9 +45,9 @@ class SMSInputWithLabel(Frame):
             command=lambda: self.__browse(setting_var),
         ).grid(row=1, column=1, sticky="e", padx=(10, 0))
 
-    @staticmethod
-    def __browse(setting_var: StringVar):
-        folder = filedialog.askdirectory(initialdir="~/", title="Select a directory")
+    def __browse(self, setting_var: StringVar):
+        """The browser opens on the folder already set, when it is one."""
+        folder = SMSFolderDialog.ask(self, self.theme, setting_var.get())
 
         if folder:
             setting_var.set(folder)

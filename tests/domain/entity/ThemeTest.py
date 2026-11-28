@@ -70,6 +70,14 @@ class ThemeTest(TestCase):
                 self.assertGreaterEqual(self.__contrast(theme.on_accent, theme.accent), 3.0)
                 self.assertGreaterEqual(self.__contrast(theme.accent, theme.background), 3.0)
 
+    def test_given_every_preset_when_hovering_a_card_then_it_changes_and_its_text_stays_readable(self):
+        for name in Theme.PRESETS:
+            theme = Theme(Theme.PRESETS[name])
+
+            with self.subTest(preset=name):
+                self.assertNotEqual(theme.elevated_hover, theme.elevated)
+                self.assertGreaterEqual(self.__contrast(theme.text, theme.elevated_hover), 4.5)
+
     def test_given_a_saved_theme_when_reading_it_back_then_it_is_unchanged(self):
         colors = {
             "background": "#101010",

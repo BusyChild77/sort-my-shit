@@ -1,5 +1,6 @@
 from unittest import TestLoader, TestSuite, TextTestRunner
 
+from tests.application.component.SMSColorDialogTest import SMSColorDialogTest
 from tests.application.service.DesktopIdentityTest import DesktopIdentityTest
 from tests.application.service.DonationTest import DonationTest
 from tests.application.service.FontProviderTest import FontProviderTest
@@ -13,10 +14,10 @@ from tests.domain.entity.SettingsTest import SettingsTest
 from tests.domain.entity.ThemeTest import ThemeTest
 from tests.domain.entity.VersionTest import VersionTest
 from tests.domain.service.ApplyUpdateTest import ApplyUpdateTest
+from tests.domain.service.CheckFolderTest import CheckFolderTest
 from tests.domain.service.CheckForUpdateTest import CheckForUpdateTest
 from tests.domain.service.CompareBinaryTest import BinaryComparatorTest
 from tests.domain.service.CompareFileNameTest import FileNameComparatorTest
-from tests.domain.service.CheckFolderTest import CheckFolderTest
 from tests.domain.service.ListDuplicateTest import ListDuplicateTest
 from tests.domain.service.ListOldFilesTest import ListOldFilesTest
 from tests.domain.service.ListUnusedSoftwareTest import ListUnusedSoftwareTest
@@ -29,8 +30,8 @@ from tests.domain.service.SortFileTest import SortFileTest
 from tests.infrastructure.repository.FileInfoRepositoryTest import FileInfoRepositoryTest
 from tests.infrastructure.repository.FileSystemRepositoryTest import FileSystemRepositoryTest
 from tests.infrastructure.repository.InstalledSoftwareRepositoryTest import InstalledSoftwareRepositoryTest
-from tests.infrastructure.RunDirectoryTest import RunDirectoryTest
 from tests.infrastructure.repository.SettingsRepositoryTest import SettingsRepositoryTest
+from tests.infrastructure.RunDirectoryTest import RunDirectoryTest
 from tests.infrastructure.software.DpkgCatalogTest import DpkgCatalogTest
 from tests.infrastructure.software.FlatpakCatalogTest import FlatpakCatalogTest
 from tests.infrastructure.software.HomebrewCatalogTest import HomebrewCatalogTest
@@ -42,6 +43,7 @@ from tests.infrastructure.software.WindowsApplicationCatalogTest import WindowsA
 from tests.infrastructure.software.WindowsUserAssistTest import WindowsUserAssistTest
 
 test_cases = [
+    SMSColorDialogTest,
     DesktopIdentityTest,
     DonationTest,
     FontProviderTest,
@@ -55,10 +57,10 @@ test_cases = [
     ThemeTest,
     VersionTest,
     ApplyUpdateTest,
+    CheckFolderTest,
     CheckForUpdateTest,
     BinaryComparatorTest,
     FileNameComparatorTest,
-    CheckFolderTest,
     ListDuplicateTest,
     ListOldFilesTest,
     ListUnusedSoftwareTest,
@@ -71,8 +73,8 @@ test_cases = [
     FileInfoRepositoryTest,
     FileSystemRepositoryTest,
     InstalledSoftwareRepositoryTest,
-    RunDirectoryTest,
     SettingsRepositoryTest,
+    RunDirectoryTest,
     DpkgCatalogTest,
     FlatpakCatalogTest,
     HomebrewCatalogTest,

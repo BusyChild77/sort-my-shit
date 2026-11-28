@@ -1,8 +1,9 @@
-from tkinter import Frame, StringVar, filedialog
+from tkinter import Frame, StringVar
 from typing import Callable
 
 from src.application.component.SMSButton import SMSButton
 from src.application.component.SMSEntry import SMSEntry
+from src.application.component.SMSFolderDialog import SMSFolderDialog
 from src.application.component.SMSLabel import SMSLabel
 from src.application.service.Typography import Typography
 from src.domain.entity.Theme import Theme
@@ -102,7 +103,7 @@ class SMSFolderList(Frame):
             self.typed_folder.set("")
 
     def __browse_folder(self):
-        self.__add(filedialog.askdirectory(initialdir="~/", title="Select a directory"))
+        self.__add(SMSFolderDialog.ask(self, self.theme, self.folders[-1] if self.folders else ""))
 
     def __add(self, folder: str) -> bool:
         if not folder or folder in self.folders:

@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from tkinter import Frame, StringVar, messagebox
+from tkinter import Frame, StringVar
 from typing import Callable
 
 from src.application.component.SMSButton import SMSButton
@@ -7,6 +7,7 @@ from src.application.component.SMSButtonContainer import SMSButtonContainer
 from src.application.component.SMSFolderList import SMSFolderList
 from src.application.component.SMSInputWithLabel import SMSInputWithLabel
 from src.application.component.SMSLabel import SMSLabel
+from src.application.component.SMSMessageDialog import SMSMessageDialog
 from src.application.component.SMSPager import SMSPager
 from src.application.component.SMSScrollableFrame import SMSScrollableFrame
 from src.application.component.SMSSeparator import SMSSeparator
@@ -168,7 +169,9 @@ class SMSView(ABC, Frame):
         not: the folders may be on a share that answers slowly or not at all, and the
         window has to stay usable for as long as that takes."""
         if not self.task_runner.run(self, work, lambda result: self.__ran(done, result), self.__failed):
-            messagebox.showinfo(
+            SMSMessageDialog.inform(
+                self,
+                self.theme,
                 "Already running",
                 "Another action is still running. Cancel it, or wait for it to finish.",
             )
@@ -303,7 +306,9 @@ class SMSView(ABC, Frame):
     def __failed(self, failure: Exception):
         self.__set_busy(False)
         self.event_manager.trigger("output", f"The action stopped: {failure}")
-        messagebox.showerror("Action failed", f"The action could not be completed.\n\n{failure}")
+        SMSMessageDialog.inform(
+            self, self.theme, "Action failed", f"The action could not be completed.\n\n{failure}", SMSMessageDialog.ERROR
+        )
 
     def __set_busy(self, busy: bool):
         if not self.winfo_exists():

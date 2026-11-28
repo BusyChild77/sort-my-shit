@@ -11,10 +11,13 @@ class SMSSidebar(Frame):
     """Left hand navigation. One entry per view, the active one is highlighted.
 
     Everything inside is sized from inner_width and the tagline wraps to it, see
-    .claude/recipes/application-layer.md:162 and :167.
+    .claude/recipes/application-layer.md:185 and :190. ENTRY_HEIGHT is what keeps every
+    entry inside the window at its minimum height.
     """
 
     PADDING = 16
+    ENTRY_HEIGHT = 38
+    ENTRY_GAP = 4
 
     def __init__(
         self,
@@ -24,7 +27,7 @@ class SMSSidebar(Frame):
         logo: PhotoImage,
         tagline: str,
         on_select: Callable,
-        width: int = 300,
+        width: int = 330,
     ):
         super().__init__(master=container, background=theme.surface, width=width, padx=self.PADDING, pady=22)
         self.grid_propagate(0)
@@ -46,7 +49,7 @@ class SMSSidebar(Frame):
 
         for row, (view_name, label, shortcut) in enumerate(entries, start=2):
             button = self.__create_entry(view_name, label, shortcut)
-            button.grid(row=row, column=0, sticky="ew", pady=2)
+            button.grid(row=row, column=0, sticky="ew", pady=self.ENTRY_GAP // 2)
             self.buttons[view_name] = button
 
     def set_active(self, view_name: str):
@@ -60,7 +63,7 @@ class SMSSidebar(Frame):
 
     def __create_wordmark(self, logo: PhotoImage) -> Frame:
         """The logo and the name of the application, on one line. The image is held on the
-        widget that draws it, see .claude/recipes/application-layer.md:150."""
+        widget that draws it, see .claude/recipes/application-layer.md:173."""
         wordmark = Frame(self, background=self.theme.surface)
 
         icon = Label(wordmark, image=logo, background=self.theme.surface, borderwidth=0)
@@ -78,8 +81,11 @@ class SMSSidebar(Frame):
         return wordmark
 
     def __create_entry(self, view_name: str, label: str, shortcut: str) -> Frame:
-        entry = Frame(self, background=self.theme.surface, width=self.inner_width, height=42, padx=12, cursor="hand2")
+        entry = Frame(
+            self, background=self.theme.surface, width=self.inner_width, height=self.ENTRY_HEIGHT, padx=12, cursor="hand2"
+        )
         entry.grid_propagate(0)
+        entry.rowconfigure(0, weight=1)
         entry.columnconfigure(0, weight=1)
 
         entry.label = SMSLabel(
@@ -87,9 +93,9 @@ class SMSSidebar(Frame):
             text=label,
             bg=self.theme.surface,
             fg=self.theme.text,
-            font=Typography.BODY,
+            font=Typography.NAVIGATION,
         )
-        entry.label.grid(row=0, column=0, sticky="w", pady=10)
+        entry.label.grid(row=0, column=0, sticky="w")
 
         entry.shortcut = SMSLabel(
             container=entry,

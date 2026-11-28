@@ -1,13 +1,14 @@
-from tkinter import Frame, colorchooser
+from tkinter import Frame
 from typing import Callable
 
+from src.application.component.SMSColorDialog import SMSColorDialog
 from src.application.component.SMSLabel import SMSLabel
 from src.application.service.Typography import Typography
 from src.domain.entity.Theme import Theme
 
 
 class SMSColorPicker(Frame):
-    """A color swatch that opens the system color chooser when clicked."""
+    """A color swatch that opens the theme's color chooser when clicked."""
 
     def __init__(
         self,
@@ -18,6 +19,7 @@ class SMSColorPicker(Frame):
         on_pick: Callable,
     ):
         super().__init__(master=container, background=theme.background)
+        self.theme = theme
         self.color = color
         self.on_pick = on_pick
 
@@ -52,7 +54,7 @@ class SMSColorPicker(Frame):
         self.value_label.grid(row=1, column=1, sticky="w", padx=(12, 0))
 
     def __pick(self):
-        picked = colorchooser.askcolor(color=self.color, title="Pick a color")[1]
+        picked = SMSColorDialog.ask(self, self.theme, self.color)
 
         if picked is None:
             return

@@ -1,7 +1,8 @@
 from threading import Thread
-from tkinter import messagebox
 
+from src.application.component.SMSMessageDialog import SMSMessageDialog
 from src.application.service.EventManager import EventManager
+from src.application.service.ThemeProvider import ThemeProvider
 from src.domain.entity.Version import Version
 from src.domain.repository.InstallationRepositoryInterface import InstallationRepositoryInterface
 from src.domain.service.update.ApplyUpdate import ApplyUpdate
@@ -32,7 +33,11 @@ class UpdatePrompt:
         installation_repository: InstallationRepositoryInterface,
         settings_repository: SettingsRepository,
         event_manager: EventManager,
+        theme_provider: ThemeProvider,
     ):
+        """The theme is read when a dialog opens rather than kept: it may have been
+        changed since."""
+        self.theme_provider = theme_provider
         self.check_for_update = check_for_update
         self.apply_update = apply_update
         self.installation_repository = installation_repository
@@ -71,7 +76,9 @@ class UpdatePrompt:
 
         self.__announce(announce, f"{release.version} is available.")
 
-        if not messagebox.askyesno(
+        if not SMSMessageDialog.ask(
+            widget,
+            self.theme_provider.get(),
             "Update available",
             f"{release.version} is available, you are running {Version.current()}.\n\nDownload and install it now?",
         ):
@@ -86,7 +93,7 @@ class UpdatePrompt:
         try:
             outcome = self.apply_update.apply(release)
         except OSError as failure:
-            widget.after(0, lambda error=failure: self.__failed(announce, error))
+            widget.after(0, lambda error=failure: self.__failed(widget, announce, error))
             return
 
         widget.after(0, lambda: self.__installed(widget, announce, outcome, release))
@@ -96,7 +103,9 @@ class UpdatePrompt:
 
         if outcome == ApplyUpdate.HANDED_OVER:
             self.__announce(announce, f"{release.version} downloaded.")
-            messagebox.showinfo(
+            SMSMessageDialog.inform(
+                widget,
+                self.theme_provider.get(),
                 "Update downloaded",
                 f"{release.version} has been downloaded and shown in Finder.\n\n"
                 "Drag SortMyShit to your Applications folder to finish the update.",
@@ -105,7 +114,9 @@ class UpdatePrompt:
 
         self.__announce(announce, f"Updated to {release.version}.")
 
-        if messagebox.askyesno("Update installed", f"SortMyShit is now {release.version}.\n\nRestart to use it?"):
+        if SMSMessageDialog.ask(
+            widget, self.theme_provider.get(), "Update installed", f"SortMyShit is now {release.version}.\n\nRestart to use it?"
+        ):
             self.__restart(widget)
 
     def __restart(self, widget):
@@ -114,11 +125,17 @@ class UpdatePrompt:
         self.installation_repository.restart()
         widget.winfo_toplevel().destroy()
 
-    def __failed(self, announce, failure: OSError):
+    def __failed(self, widget, announce, failure: OSError):
         self.busy = False
         self.__announce(announce, f"Update failed: {failure}")
         self.event_manager.trigger("output", f"Update failed: {failure}")
-        messagebox.showerror("Update failed", f"The update could not be installed.\n\n{failure}")
+        SMSMessageDialog.inform(
+            widget,
+            self.theme_provider.get(),
+            "Update failed",
+            f"The update could not be installed.\n\n{failure}",
+            SMSMessageDialog.ERROR,
+        )
 
     def __up_to_date_message(self, outcome: str) -> str:
         if outcome == CheckForUpdate.UP_TO_DATE:

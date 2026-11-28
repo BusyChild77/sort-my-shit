@@ -1,5 +1,4 @@
-from tkinter import messagebox
-
+from src.application.component.SMSMessageDialog import SMSMessageDialog
 from src.application.component.SMSTransferCard import SMSTransferCard
 from src.application.service.EventManager import EventManager
 from src.application.service.TaskRunner import TaskRunner
@@ -67,7 +66,7 @@ class SortFilesView(SMSView):
 
     def __sort(self, operations: list):
         if len(operations) == 0:
-            messagebox.showinfo("Sort files", "Nothing to sort in the configured source folders.")
+            SMSMessageDialog.inform(self, self.theme, "Sort files", "Nothing to sort in the configured source folders.")
             return
 
         if not self.__confirmed(operations):
@@ -85,7 +84,9 @@ class SortFilesView(SMSView):
 
         action = "copied" if self.settings_repository.fetch_one("keep_original_files") else "moved"
 
-        return messagebox.askyesno(
+        return SMSMessageDialog.ask(
+            self,
+            self.theme,
             "Sort files",
             f"{len(operations)} file(s) will be {action} into "
             f"{self.settings_repository.fetch_one('destination_folder')}.\n\nProceed?",

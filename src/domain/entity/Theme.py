@@ -96,6 +96,10 @@ class Theme:
         return self.mix(self.surface, self.text, 0.12)
 
     @property
+    def elevated_hover(self) -> str:
+        return self.mix(self.elevated, self.text, 0.08)
+
+    @property
     def accent_hover(self) -> str:
         return self.mix(self.accent, self.text, 0.22)
 
