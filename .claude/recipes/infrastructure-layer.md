@@ -38,10 +38,29 @@ Covers `src/infrastructure/`. Where the outside world is allowed in: the filesys
 - `GitHubReleaseRepository` — the releases feed and the download. **Every failure returns
   `None`** rather than raising: no network is the normal case for a desktop app, not an
   error to shout about.
+- `ImageRepository` — a picture's width and height, read from its header for PNG, GIF,
+  BMP, WebP, ICO and JPEG, with no image library bundled. Anything it cannot read answers
+  `None`, never a guess.
+- `ProcessRepository` — the running processes, through psutil. A process that refuses to
+  say how much memory or processor time it uses is left out rather than listed with none,
+  which would make it look idle. `terminate` compares the creation time first: a pid
+  handed to a new process since it was listed is left alone.
+- `InstalledSoftwareRepository`, `SoftwareUpdateRepository`, `StaleDependencyRepository` —
+  one per question asked of the package managers, each asking the catalogs available
+  here; see [installed-software.md](installed-software.md).
+- `ClaudeRepository` — the conversation with Claude; see [assistant.md](assistant.md).
 - `InstallationRepository` — what the running copy is, and how to swap it. Each platform
   defends its executable differently: an AppImage is the file `$APPIMAGE` points at,
   Windows refuses to *delete* a running `.exe` but allows *renaming* it, so the outgoing
   version is moved to `.old` and swept up by the next update.
+
+## The log file
+
+`LogFileLogger` appends every `status` and `output` line to `log/log.txt` and keeps it
+under `log_max_size_mb` by dropping the oldest lines. Past the limit it cuts back to
+three quarters of it, from the first whole line, rather than to the limit itself: trimming
+to the exact limit would rewrite the whole file again on the very next line. The trimmed
+log is written beside the old one and swapped in, so a crash halfway leaves a whole log.
 
 ## RunDirectory
 
@@ -64,5 +83,6 @@ asks *when a file was last used* must go through it, and never through
 
 `src/infrastructure/software/` is the other exception to "every class implements a domain
 interface": each catalog there implements `SoftwareCatalogInterface`, and only
-`InstalledSoftwareRepository`, which implements the domain's interface, talks to them.
-See [installed-software.md](installed-software.md).
+`InstalledSoftwareRepository`, which implements the domain's interface, talks to them. The
+same goes for `software/update/` and `software/stale/`, behind `SoftwareUpdateRepository`
+and `StaleDependencyRepository`. See [installed-software.md](installed-software.md).

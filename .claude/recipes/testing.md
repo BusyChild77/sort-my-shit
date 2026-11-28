@@ -9,12 +9,20 @@ Covers `tests/`. `unittest`, no external runner, run by CI as
 with the tests that prove it, in the same commit. The critical features are:
 
 - **sorting** — which file goes where, flattened vs. preserved folder tree, several source
-  folders merged into one destination, name collisions, copy vs. move, and the deletion of
-  source folders left empty;
+  folders merged into one destination, name collisions, copy vs. move, the deletion of
+  source folders left empty, and the size folder a picture lands in, including one whose
+  size cannot be read;
 - **anything that deletes or moves user data** — duplicate removal, empty file removal,
-  empty folder removal — including the negative cases: what must *not* be touched. A file
-  that read back nothing but has a size is one of those: it is a cloud placeholder or a
-  read that failed, and deleting it loses the contents;
+  empty folder removal, old file removal — including the negative cases: what must *not* be
+  touched. A file that read back nothing but has a size is one of those: it is a cloud
+  placeholder or a read that failed, and deleting it loses the contents. An old file
+  opened since the analysis is another;
+- **anything that removes software or ends a process** — which command each manager is
+  given, that a removal refuses rather than cascades, that one run covers everything
+  picked from a manager, and that a process is never ended in place of another holding
+  its pid;
+- **what Claude may do** — that an action only ever reaches what a listing returned,
+  never runs when the user declines, and that a folder sort cannot leave its folder;
 - **folders that may not be there** — that a folder which did not answer is skipped and
   reported rather than walked and counted as clean, that the probe gives up on its
   deadline instead of blocking, and that one file or folder failing does not stop the

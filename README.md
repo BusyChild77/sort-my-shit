@@ -28,16 +28,29 @@ Every push to `main` publishes a build, on the
 - Choose whether the source files are **kept (copied) or moved**, and whether the source
   folders left empty are deleted.
 - Never overwrites: a file whose name is already taken in the destination is numbered.
+- **Sort pictures by size**: icons (small and square), thumbnails, then small, medium,
+  large and HD pictures each get a folder of their own inside `pics`.
 - Remove duplicate files, by binary comparison or by filename, **across several folders at
   once**, so a copy sitting in another folder is found too.
 - Remove empty files and empty folders, including folders holding only empty folders.
-- **List the files nobody has opened in a while**, oldest first, from the access time the
-  filesystem records. The number of days is set in Settings, and the files are never
-  opened while they are checked, so checking does not count as using them.
-- **List the software you no longer use**: applications, packages and the dependencies
+- **Remove the files nobody has opened in a while**, oldest first, from the access time the
+  filesystem records, each shown with the date it was last used and how long ago that was.
+  The number of days is set in Settings, and the files are never opened while they are
+  checked, so checking does not count as using them.
+- **Remove the software you no longer use**: applications, packages and the dependencies
   they pulled in, not used for a number of days you choose. dpkg, rpm, pacman, Flatpak and
   Homebrew on Linux, applications and Homebrew on macOS, installed applications on Windows.
-  Software nothing on the system can date is left out rather than guessed at.
+  Software nothing on the system can date is left out rather than guessed at, and nothing
+  is removed that you did not tick.
+- **Remove stale dependencies**: what apt, dnf, pacman and Homebrew say nothing needs any
+  more, and the old revisions snap keeps of every snap.
+- **Update your software** from apt, snap, Flatpak, dnf, pacman, Homebrew, npm, yarn, pip
+  and winget, picking what to update.
+- **Free memory**: list the processes holding memory while doing nothing, and end the ones
+  you pick.
+- **Ask Claude** to help you optimize memory, clear some space, or sort the files of a
+  folder. Claude works through the app's own scans, and nothing is killed, deleted or
+  moved until you say yes. Needs a Claude API key, set in Settings.
 - **Customisable interface**: four built-in themes, and a color picker for each interface
   color, applied live.
 - **Updates itself**: checks GitHub on startup and from a button in Settings, and installs
@@ -102,7 +115,8 @@ as you like**, except the sort destination — there is only one place files lan
 | --- | --- |
 | `source_folders` | **Sort files** and **Remove empty folders** |
 | `destination_folder` | **Sort files** |
-| `remove_duplicates_folders` | **Remove duplicates**, **Remove empty files** and **Check old files** |
+| `remove_duplicates_folders` | **Remove duplicates**, **Remove empty files** and **Remove old files** |
+| `assistant_sort_folder` | **Ask Claude**, beside *Help me sort my files in* |
 
 The **Settings** screen holds the options that change how an action behaves:
 
@@ -112,12 +126,15 @@ The **Settings** screen holds the options that change how an action behaves:
 | `keep_original_files` | Copy instead of move, leaving the sources untouched |
 | `delete_empty_source_folders` | Delete source folders left empty (only when files are moved) |
 | `preview_before_sorting` | Ask for a confirmation before a sort runs |
+| `sort_pictures_by_size` | Sort pictures into icons, thumbnails, small, medium, large and HD |
 | `binary_search` | Compare file contents rather than filenames |
 | `binary_search_large_files` | Include large files in the binary comparison |
-| `old_file_age_days` | How many days without being opened before **Check old files** lists a file (365) |
-| `unused_software_age_days` | How many days without being used before **Check unused software** lists an application or package (365) |
+| `old_file_age_days` | How many days without being opened before **Remove old files** lists a file (365) |
+| `unused_software_age_days` | How many days without being used before **Remove unused software** lists an application or package (365) |
 | `log_output_in_file` | Write the console output to `log/log.txt` |
+| `log_max_size_mb` | How large `log/log.txt` may grow before its oldest lines are dropped (2) |
 | `check_for_updates_on_startup` | Look for a new release on launch and offer to install it |
+| `claude_api_key` | The Claude API key **Ask Claude** uses, kept in `settings.json` in plain text |
 | `theme` | The five interface colors, edited from the **Appearance** screen |
 
 ## Updates

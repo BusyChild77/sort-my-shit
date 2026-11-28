@@ -62,7 +62,7 @@ class TaskRunner(CancellationInterface):
 
     def __hand_back(self, widget, call: Callable, value):
         """Frees the runner when the window went away while the work was running, see
-        .claude/recipes/application-layer.md:132."""
+        .claude/recipes/application-layer.md:155."""
         try:
             widget.after(0, lambda: self.__finished(call, value))
         except (TclError, RuntimeError):

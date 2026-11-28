@@ -12,7 +12,7 @@ class IconProvider:
     through both rather than through the current working directory.
 
     LOGO_SIZE is the side of the side bar logo in pixels, see
-    .claude/recipes/application-layer.md:156.
+    .claude/recipes/application-layer.md:179.
     """
 
     ICON_FILE = "icon.png"
@@ -25,7 +25,7 @@ class IconProvider:
         self.logo_image = None
 
     def get(self) -> PhotoImage:
-        """Held once built, see .claude/recipes/application-layer.md:150."""
+        """Held once built, see .claude/recipes/application-layer.md:173."""
         if self.icon is None:
             self.icon = PhotoImage(file=self.path())
 

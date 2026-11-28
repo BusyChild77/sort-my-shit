@@ -32,7 +32,7 @@ class ListDuplicate:
 
     def list_duplicates(self):
         """In each match, the first file listed is kept and the others are its
-        duplicates, see .claude/recipes/domain-layer.md:86."""
+        duplicates, see .claude/recipes/domain-layer.md:97."""
         self.event_manager.trigger("status", "Fetching files")
 
         folders, unreadable = self.folder_check.readable(

@@ -72,7 +72,7 @@ class RemoveEmptyFile:
         )
 
     def __remove(self, file: FileInfo) -> bool:
-        """Checks the file is empty a second time, see .claude/recipes/domain-layer.md:81."""
+        """Checks the file is empty a second time, see .claude/recipes/domain-layer.md:91."""
         if not self.__is_certainly_empty(file):
             return True
 

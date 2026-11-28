@@ -12,6 +12,16 @@ inline `("Arial", 14)` is a bug.
 Components hold no business logic: they render, and call back the `Callable` they were
 given.
 
+**Nothing the platform draws is left on screen.** A box to tick is `SMSCheckBox`, drawn
+on a canvas at a size that can be aimed at, rather than Tk's 13 pixel indicator in the
+system's colors; `SMSCheckButton` puts a label beside it, and `SMSSelectableCard` makes a
+whole result row of it, ticked by a click anywhere on the row. A popup is an `SMSDialog`:
+`SMSMessageDialog.ask` / `inform` in place of `tkinter.messagebox`, `SMSFolderDialog` in
+place of `filedialog`, `SMSColorDialog` in place of `colorchooser`. Those three are the
+platform's and ignore the palette and the fonts entirely; importing one is a bug. A new
+popup subclasses `SMSDialog`, fills its `body` and calls `set_buttons`; `show()` blocks
+until it closes and answers the value it was closed with.
+
 ## Views (`view/`)
 
 One screen per file, subclassing `SMSView`, registered under a short name in
@@ -22,16 +32,25 @@ type annotations, so a view asks for what it needs by annotating it.
 `create_view()`. A screen with a long action also asks for a `TaskRunner` and passes it
 to `super().__init__`; Settings, Appearance and Console only draw, and leave it out:
 
-- `render_title(text, subtitle)` — heading
+- `render_title(text)` — heading. There is no subtitle under it: what a screen does is
+  read off its buttons, not explained above them
 - `render_folders(settings_repository, {setting name: label})` — the folders the screen
   works on, bracketed by the two rules that split the screen into heading, folders and
   results
-- `render_toolbar([(label, command, variant)])` — the action buttons
-- `render_status()` — the one line state, fed by the `status` event
+- `render_toolbar([(label, command, variant)], direction)` — the action buttons, in a
+  row or, with `"vertical"`, one under the other
+- `render_notice(text)` — a line under the toolbar that has to be read before acting,
+  such as the warning on the screens removing software
+- `render_status()` — the one line state, fed by the `status` event, **always the last
+  row of the screen**, under the results and their pager
 - `render_body(empty_message)` — the scrollable result list, showing `empty_message`
   until an action fills it
 - `render_results(items, create_card)` — shows the items as cards, one page at a time,
   or the empty message when there is nothing to show
+- `render_selectable_results(items, describe)` — the same, each card carrying a box to
+  tick; `selected()` hands back what is ticked, across every page, and `select_all()`
+  ticks everything or nothing. Nothing starts ticked: on the screens removing software
+  or ending processes, every item acted on is one the user picked
 - `render_sections([create_section, …])` — setting sections laid side by side, collapsing
   to a single column when the window is too narrow
 - `run_in_background(work, done)` — runs a scan or a removal in a worker and calls `done`
@@ -83,6 +102,10 @@ the result back on the Tk thread.
 That splits every action in two: the half that starts the work, and the `done` half that
 draws what came back. A screen whose "run" step needs an analysis first starts the analysis
 in the background and calls the run from *its* result, never from a return value.
+
+A question asked *during* the work — Claude proposing to delete something — goes through
+`WorkerConfirmation`: the worker hands the dialog to the Tk thread with `after()` and waits
+for the answer. A window gone meanwhile answers no.
 
 `SMSView.subscribe` registers an `EventBridge` listener rather than the one it is given,
 so a service reporting from the worker never touches a widget from there. **Status is
@@ -197,7 +220,8 @@ The one place that talks to the user about versions, shared by the startup check
 widget touch is handed back through `widget.after()`. Doing the network call inline
 freezes the window for as long as GitHub takes to answer.
 
-Nothing is replaced without a `messagebox` answer first. The Settings screen passes an
+Nothing is replaced without an `SMSMessageDialog` answer first, in the theme read from
+`ThemeProvider` when the dialog opens, since it may have changed since startup. The Settings screen passes an
 `announce` callback to get the outcome as a line of text; the startup check passes none,
 so it stays silent unless there is something to install.
 
@@ -213,7 +237,11 @@ packaging has to repeat.
 Owns the window chrome: side bar, menu, keyboard shortcuts, and which view is visible.
 Adding a screen means adding it to `SortMyShit.views` and to `SMSRenderer.NAVIGATION`,
 where the tuple is `(view_name, label, shortcut letter)`. The first `ACTION_ENTRIES` of
-them are what the Actions menu lists, the rest what the File menu holds.
+them are what the Actions menu lists, the rest what the File menu holds. The side bar
+holds every one of them at `WINDOW_MINIMUM_HEIGHT`, and its widest label beside its
+shortcut at its width; `SMSSidebar.ENTRY_HEIGHT` and `ENTRY_GAP`, the side bar's width and
+`Typography.NAVIGATION` are what to weigh against the minimum size when an entry no longer
+fits.
 
 **A shortcut is a letter held with Alt**, and both the binding and the label written beside
 it come from `Shortcut` so the two cannot drift. They were bare letters once, bound on the

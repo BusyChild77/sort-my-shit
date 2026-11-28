@@ -57,3 +57,39 @@ moves an access time at most once a day, well within a threshold counted in days
 `winreg` only exists on Windows, so both Windows classes import it guarded, and their
 tests swap it for `tests/infrastructure/software/FakeRegistry.py`. Each catalog keeps
 its paths in class constants, which a test points at its own folder under `tests/`.
+
+## Running the package managers
+
+Every command goes through `CommandRunner`, which a test replaces with a mock. What is
+read is read with `LC_ALL=C`, since it is parsed; what changes the system streams its
+output to the console and, when it needs root, asks for it with `pkexec`, the graphical
+prompt Linux desktops ship. Programs are looked for on the PATH, and Homebrew in its own
+`bin` folders too: an app started from the desktop does not get a terminal's PATH.
+
+**Removing software refuses rather than cascades.** The user ticked what goes, and nothing
+else may go with it: `dpkg --remove` rather than `apt-get --yes`, `rpm --erase` rather than
+`dnf`, `pacman --remove` without `--cascade`, `brew uninstall`, all of which refuse to
+remove what something else needs. A macOS application goes to the Trash through Finder, a
+Windows one through its own uninstaller.
+
+## Updates
+
+`ListSoftwareUpdate` and `UpdateSoftware`, behind one catalog per manager in
+`software/update/`: apt, snap, Flatpak, dnf, pacman, Homebrew, npm, yarn, pip and winget.
+The domain groups what is selected by source, so **each manager runs once for everything
+picked from it**, which is one administrator prompt rather than one per package. Two of
+them do not do exactly what was ticked: pacman, because Arch does not support updating
+part of a system, upgrades all of it; pip only ever touches the user's own packages, and a
+distribution marking its Python as externally managed refuses even those, on the console.
+
+## Stale dependencies
+
+`ListStaleDependency` and `RemoveStaleDependency`, behind `software/stale/`: what each
+manager itself says nothing needs any more — apt's autoremove read from a simulated run,
+dnf's unneeded packages, pacman's orphans, Homebrew's autoremove dry run, and the disabled
+revisions snapd keeps of every snap. **Listing never changes anything.** Flatpak is left
+out for that reason: the only way it lists unused runtimes is `flatpak uninstall --unused`,
+which offers to remove them and waits for an answer.
+
+Snaps are still not on the unused software list: they record no access time, and a snap
+dated from what it writes would look unused whenever it ran without writing anything.

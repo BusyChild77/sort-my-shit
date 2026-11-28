@@ -12,7 +12,16 @@ back to them, so adding a setting is a one line change there.
 
 The **folder** settings are edited on the screen that uses them, through
 `SMSView.render_folders`. The Settings screen holds the options that change *how* an
-action behaves, and no folder at all.
+action behaves, and no folder at all. `assistant_sort_folder` is one of those too, picked
+beside the Claude request it finishes.
+
+`claude_api_key` is kept in `settings.json` like everything else, in plain text, and
+shown masked. An empty one leaves the SDK to find its own credentials, see
+[assistant.md](assistant.md).
+
+A number typed on the Settings screen is saved as an `int`, and a value under the field's
+minimum goes back to the saved one; whatever reads it still checks it, since a hand edited
+file can hold anything.
 
 Settings written by older versions are migrated on read (`SettingsRepository.__migrate`):
 `folder_to_process` became the `source_folders` list, `remove_duplicates_folder` became

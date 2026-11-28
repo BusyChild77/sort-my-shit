@@ -44,7 +44,7 @@ class CompareBinary:
 
     def __group_by_contents(self, files: list[FileInfo]) -> list[list[FileInfo]]:
         """Cancellation is checked before each file, see
-        .claude/recipes/domain-layer.md:98."""
+        .claude/recipes/domain-layer.md:108."""
         digests = {}
 
         for file in files:

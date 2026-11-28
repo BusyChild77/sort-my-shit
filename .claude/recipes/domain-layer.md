@@ -21,8 +21,8 @@ anything else in the project.
 - `event/` — the `EventManagerInterface` used to report progress.
 - `task/` — the `CancellationInterface` a long run is stopped through.
 - `repository/` — the interfaces the infrastructure layer implements.
-- `service/` — one folder per verb: `compare/`, `folder/`, `list/`, `remove/`, `sort/`,
-  `update/`.
+- `service/` — one folder per verb: `assist/`, `compare/`, `folder/`, `kill/`, `list/`,
+  `remove/`, `sort/`, `update/`.
 
 ## Sorting
 
@@ -38,10 +38,20 @@ Three collaborators, deliberately kept apart:
   which is what makes the preview in `SortFilesView` a true dry run.
 - `SortFile` executes a plan: creates the destination folders, copies or moves depending
   on `keep_original_files`, then deletes source folders left empty when
-  `delete_empty_source_folders` is on.
+  `delete_empty_source_folders` is on. `move()` is the in place variant Claude's folder
+  sort uses: it always moves and never touches a source folder.
 
 Keep that split. Anything deciding *where a file goes* belongs in `PlanSort`, anything
-*doing it* belongs in `SortFile`.
+*doing it* belongs in `SortFile`. `ResolveDestinationPath` is the "never overwrite" rule
+both `PlanSort` and Claude's folder sort plan with.
+
+With `sort_pictures_by_size` on, a picture goes one level further down,
+`pics/<size>`, where `ResolvePictureSize` names the size from its width and height:
+square up to 256 px is an icon, anything else up to 256 px a thumbnail, then small,
+medium, large and HD by the longest side. The size comes from the picture's header,
+through `ImageRepositoryInterface`. **A picture whose size cannot be read stays in
+`pics` itself**, never in a guessed size. Reading a header opens the file, so it is only
+done when the setting is on, and only for pictures.
 
 ## Updating
 
@@ -117,6 +127,24 @@ instead, which stats and nothing else.
 
 The access time is only as good as the filesystem keeping it. A volume mounted `noatime`
 or an NTFS volume with last access updates switched off never moves it, and every file
-there reads as old: the screen says so rather than pretending otherwise. Running a
-duplicate or empty file analysis over the same folders reads every file, and counts as a
-use. Listing is all the screen does — nothing here deletes.
+there reads as old. Running a duplicate or empty file analysis over the same folders
+reads every file, and counts as a use.
+
+`RemoveOldFile` deletes what the analysis listed, and **asks each file again, without
+opening it, whether it is still old**: one opened since the list was drawn is kept and
+logged, not counted as a failure. It uses the cutoff `ListOldFiles.cutoff()` gives, so
+both read the same setting the same way.
+
+## Idle processes
+
+`ListIdleProcess` looks at this user's processes twice, `SAMPLE_SECONDS` apart, and lists
+the ones whose processor time did not move, most memory first. Only a process seen at
+both looks, with the same creation time, counts: one that started during the watch, or a
+pid handed to a new process meanwhile, was not watched for the whole of it. The app
+itself and every process it was started from are spared, since ending the terminal it
+runs in ends it too, and so are `PROTECTED_NAMES`, what a desktop session stands on.
+
+Idle over a few seconds is not unused: an editor nobody is typing into is idle. That is
+why the screen ticks nothing, and why `KillProcess` goes through the repository's
+`terminate`, which asks the process to end before ending it, and leaves a pid alone when
+it now belongs to another process.

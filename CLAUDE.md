@@ -1,7 +1,9 @@
 # SortMyShit
 
-Desktop app (Python 3.10+ / tkinter) that tidies up folders: sorts files by type into a
-destination folder, and removes duplicates, empty files and empty folders.
+Desktop app (Python 3.10+ / tkinter) that tidies up a computer: sorts files by type into a
+destination folder; removes duplicates, empty files, empty folders and old files; removes
+unused software and stale dependencies, updates software, ends idle processes; and sends
+predefined requests to Claude.
 
 ## Commands
 
@@ -24,21 +26,24 @@ nothing else.
 
 ```
 src/domain/          pure business logic, no tkinter, no os/shutil, no I/O
-  entity/            plain data holders (FileInfo, InstalledSoftware, DuplicateMatch, SortOperation, Theme, Settings, Version, Release, FolderState)
+  entity/            plain data holders (FileInfo, InstalledSoftware, DuplicateMatch, SortOperation, Theme, Settings, Version, Release, FolderState,
+                     RunningProcess, SoftwareUpdate, StaleDependency, AssistantTool)
   event/             EventManagerInterface
   task/              CancellationInterface
   repository/        interfaces the outer layers implement
-  service/           the actual behaviour (compare/, folder/, list/, remove/, sort/, update/)
-src/infrastructure/  the outside world: disk access, JSON settings, log file
+  service/           the actual behaviour (assist/, compare/, folder/, kill/, list/, remove/, sort/, update/)
+src/infrastructure/  the outside world: disk access, JSON settings, log file, package managers, processes, Claude
   repository/        implementations of the domain repository interfaces
   logger/            LogFileLogger
-  software/          one catalog per package manager or applications folder, behind InstalledSoftwareRepository
+  software/          one catalog per package manager or applications folder, behind InstalledSoftwareRepository,
+                     update/ and stale/ behind SoftwareUpdateRepository and StaleDependencyRepository, CommandRunner
   RunDirectory.py    where the app reads and writes its own files
 src/application/     everything tkinter
   assets/            the icon, in the three formats the platforms want
   component/         reusable widgets, all prefixed SMS
   view/              one screen each, subclasses of SMSView
-  service/           EventManager, EventBridge, TaskRunner, ThemeProvider, IconProvider, Typography, Pagination, Shortcut, SMSRenderer, UpdatePrompt
+  service/           EventManager, EventBridge, TaskRunner, ThemeProvider, IconProvider, Typography, Pagination, Shortcut, SMSRenderer, UpdatePrompt,
+                     WorkerConfirmation, Elapsed, ByteSize
 src/manager/         ViewManager
 tests/               mirrors src/, one <ClassName>Test.py per class
 .claude/recipes/     the detail behind each area, read on demand — see below
@@ -83,7 +88,8 @@ always applies; **read the recipe for the area you are about to touch** before c
 | [testing.md](.claude/recipes/testing.md) | writing or changing a test — the coverage that is not negotiable, the naming, and `tests/bootstrap.py` |
 | [settings.md](.claude/recipes/settings.md) | adding, renaming or reshaping a setting — migration is what keeps users from losing their configuration |
 | [non-local-folders.md](.claude/recipes/non-local-folders.md) | anything to do with cloud drives, network shares, mapped drives or WSL paths |
-| [installed-software.md](.claude/recipes/installed-software.md) | touching `ListUnusedSoftware` or `src/infrastructure/software/` — what each platform can date, and why software nothing can date is never listed as unused |
+| [installed-software.md](.claude/recipes/installed-software.md) | touching unused software, updates, stale dependencies or `src/infrastructure/software/` — what each platform can date, why software nothing can date is never listed as unused, and why a removal refuses rather than cascades |
+| [assistant.md](.claude/recipes/assistant.md) | touching `src/domain/service/assist/`, `ClaudeRepository` or `ClaudeView` — what Claude may act on, and why nothing runs without the user's yes |
 | [updating.md](.claude/recipes/updating.md) | touching the updater — what each platform installs, and why macOS is never overwritten |
 | [icon-and-packaging.md](.claude/recipes/icon-and-packaging.md) | adding an asset read at runtime, or changing `SortMyShit.spec` / the release workflow — including what keeps Windows from flagging the `.exe`: version information and the compiled bootloader |
 | [desktop-identity.md](.claude/recipes/desktop-identity.md) | changing the window title, the class name, the `.desktop` file or the bundle names |
