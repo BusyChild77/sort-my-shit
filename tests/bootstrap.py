@@ -28,6 +28,7 @@ from tests.domain.service.RemoveEmptyFileTest import RemoveEmptyFileTest
 from tests.domain.service.RemoveEmptyFolderTest import RemoveEmptyFolderTest
 from tests.domain.service.RemoveOldFileTest import RemoveOldFileTest
 from tests.domain.service.RemoveSoftwareTest import RemoveSoftwareTest
+from tests.domain.service.RemoveStaleDependencyTest import RemoveStaleDependencyTest
 from tests.domain.service.ResolveCategoryTest import ResolveCategoryTest
 from tests.domain.service.ResolvePictureSizeTest import ResolvePictureSizeTest
 from tests.domain.service.SortFileTest import SortFileTest
@@ -37,6 +38,7 @@ from tests.infrastructure.repository.FileSystemRepositoryTest import FileSystemR
 from tests.infrastructure.repository.ImageRepositoryTest import ImageRepositoryTest
 from tests.infrastructure.repository.InstalledSoftwareRepositoryTest import InstalledSoftwareRepositoryTest
 from tests.infrastructure.repository.SettingsRepositoryTest import SettingsRepositoryTest
+from tests.infrastructure.repository.StaleDependencyRepositoryTest import StaleDependencyRepositoryTest
 from tests.infrastructure.RunDirectoryTest import RunDirectoryTest
 from tests.infrastructure.software.CommandRunnerTest import CommandRunnerTest
 from tests.infrastructure.software.DpkgCatalogTest import DpkgCatalogTest
@@ -46,6 +48,11 @@ from tests.infrastructure.software.LastAccessTest import LastAccessTest
 from tests.infrastructure.software.MacApplicationCatalogTest import MacApplicationCatalogTest
 from tests.infrastructure.software.PacmanCatalogTest import PacmanCatalogTest
 from tests.infrastructure.software.RpmCatalogTest import RpmCatalogTest
+from tests.infrastructure.software.stale.AptAutoremoveTest import AptAutoremoveTest
+from tests.infrastructure.software.stale.DnfUnneededTest import DnfUnneededTest
+from tests.infrastructure.software.stale.HomebrewAutoremoveTest import HomebrewAutoremoveTest
+from tests.infrastructure.software.stale.PacmanOrphansTest import PacmanOrphansTest
+from tests.infrastructure.software.stale.SnapDisabledRevisionsTest import SnapDisabledRevisionsTest
 from tests.infrastructure.software.WindowsApplicationCatalogTest import WindowsApplicationCatalogTest
 from tests.infrastructure.software.WindowsUserAssistTest import WindowsUserAssistTest
 
@@ -78,6 +85,7 @@ test_cases = [
     RemoveEmptyFolderTest,
     RemoveOldFileTest,
     RemoveSoftwareTest,
+    RemoveStaleDependencyTest,
     ResolveCategoryTest,
     ResolvePictureSizeTest,
     SortFileTest,
@@ -87,6 +95,7 @@ test_cases = [
     ImageRepositoryTest,
     InstalledSoftwareRepositoryTest,
     SettingsRepositoryTest,
+    StaleDependencyRepositoryTest,
     RunDirectoryTest,
     CommandRunnerTest,
     DpkgCatalogTest,
@@ -96,6 +105,11 @@ test_cases = [
     MacApplicationCatalogTest,
     PacmanCatalogTest,
     RpmCatalogTest,
+    AptAutoremoveTest,
+    DnfUnneededTest,
+    HomebrewAutoremoveTest,
+    PacmanOrphansTest,
+    SnapDisabledRevisionsTest,
     WindowsApplicationCatalogTest,
     WindowsUserAssistTest,
 ]
