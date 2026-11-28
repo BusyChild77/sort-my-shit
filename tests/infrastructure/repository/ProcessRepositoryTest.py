@@ -1,0 +1,46 @@
+from subprocess import Popen
+from sys import executable
+from unittest import TestCase
+from unittest.mock import Mock
+
+from src.domain.entity.RunningProcess import RunningProcess
+from src.domain.event.EventManagerInterface import EventManagerInterface
+from src.infrastructure.repository.ProcessRepository import ProcessRepository
+
+
+class ProcessRepositoryTest(TestCase):
+    """Against a process of its own, started here and always ended in tearDown."""
+
+    def setUp(self):
+        self.child = Popen([executable, "-c", "import time; time.sleep(60)"])
+        self.repository = ProcessRepository(Mock(EventManagerInterface))
+
+    def tearDown(self):
+        if self.child.poll() is None:
+            self.child.kill()
+        self.child.wait()
+
+    def test_given_a_running_process_when_fetching_all_then_it_is_listed_with_its_parent_and_owner(self):
+        child = self.__child()
+
+        self.assertEqual(child.parent_pid, self.repository.own_pid())
+        self.assertEqual(child.username, self.repository.current_user())
+        self.assertGreater(child.memory, 0)
+
+    def test_given_a_running_process_when_terminating_it_then_it_ends(self):
+        self.assertTrue(self.repository.terminate(self.__child()))
+
+        self.assertIsNotNone(self.child.poll())
+
+    def test_given_a_pid_now_held_by_another_process_when_terminating_then_that_process_is_left_alone(self):
+        """A pid handed to a new process since it was listed is not the process the
+        user picked."""
+        listed = self.__child()
+        earlier = RunningProcess(listed.pid, listed.name, listed.username, listed.memory, 0, listed.created - 100, 1)
+
+        self.repository.terminate(earlier)
+
+        self.assertIsNone(self.child.poll())
+
+    def __child(self) -> RunningProcess:
+        return next(process for process in self.repository.fetch_all() if process.pid == self.child.pid)

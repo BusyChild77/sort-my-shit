@@ -1,2 +1,3 @@
 pyinstaller==6.12.0
 pysman==0.2.0
+psutil==7.2.2

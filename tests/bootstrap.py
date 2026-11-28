@@ -1,6 +1,7 @@
 from unittest import TestLoader, TestSuite, TextTestRunner
 
 from tests.application.component.SMSColorDialogTest import SMSColorDialogTest
+from tests.application.service.ByteSizeTest import ByteSizeTest
 from tests.application.service.DesktopIdentityTest import DesktopIdentityTest
 from tests.application.service.DonationTest import DonationTest
 from tests.application.service.ElapsedTest import ElapsedTest
@@ -19,7 +20,9 @@ from tests.domain.service.CheckFolderTest import CheckFolderTest
 from tests.domain.service.CheckForUpdateTest import CheckForUpdateTest
 from tests.domain.service.CompareBinaryTest import BinaryComparatorTest
 from tests.domain.service.CompareFileNameTest import FileNameComparatorTest
+from tests.domain.service.KillProcessTest import KillProcessTest
 from tests.domain.service.ListDuplicateTest import ListDuplicateTest
+from tests.domain.service.ListIdleProcessTest import ListIdleProcessTest
 from tests.domain.service.ListOldFilesTest import ListOldFilesTest
 from tests.domain.service.ListUnusedSoftwareTest import ListUnusedSoftwareTest
 from tests.domain.service.PlanSortTest import PlanSortTest
@@ -38,6 +41,7 @@ from tests.infrastructure.repository.FileInfoRepositoryTest import FileInfoRepos
 from tests.infrastructure.repository.FileSystemRepositoryTest import FileSystemRepositoryTest
 from tests.infrastructure.repository.ImageRepositoryTest import ImageRepositoryTest
 from tests.infrastructure.repository.InstalledSoftwareRepositoryTest import InstalledSoftwareRepositoryTest
+from tests.infrastructure.repository.ProcessRepositoryTest import ProcessRepositoryTest
 from tests.infrastructure.repository.SettingsRepositoryTest import SettingsRepositoryTest
 from tests.infrastructure.repository.SoftwareUpdateRepositoryTest import SoftwareUpdateRepositoryTest
 from tests.infrastructure.repository.StaleDependencyRepositoryTest import StaleDependencyRepositoryTest
@@ -70,6 +74,7 @@ from tests.infrastructure.software.WindowsUserAssistTest import WindowsUserAssis
 
 test_cases = [
     SMSColorDialogTest,
+    ByteSizeTest,
     DesktopIdentityTest,
     DonationTest,
     ElapsedTest,
@@ -88,7 +93,9 @@ test_cases = [
     CheckForUpdateTest,
     BinaryComparatorTest,
     FileNameComparatorTest,
+    KillProcessTest,
     ListDuplicateTest,
+    ListIdleProcessTest,
     ListOldFilesTest,
     ListUnusedSoftwareTest,
     PlanSortTest,
@@ -107,6 +114,7 @@ test_cases = [
     FileSystemRepositoryTest,
     ImageRepositoryTest,
     InstalledSoftwareRepositoryTest,
+    ProcessRepositoryTest,
     SettingsRepositoryTest,
     SoftwareUpdateRepositoryTest,
     StaleDependencyRepositoryTest,

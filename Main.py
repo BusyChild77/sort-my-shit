@@ -9,6 +9,7 @@ from src.application.service.ThemeProvider import ThemeProvider
 from src.application.service.UpdatePrompt import UpdatePrompt
 from src.application.view.AppearanceView import AppearanceView
 from src.application.view.ConsoleView import ConsoleView
+from src.application.view.MemoryView import MemoryView
 from src.application.view.OldFilesView import OldFilesView
 from src.application.view.RemoveDuplicatesView import RemoveDuplicatesView
 from src.application.view.RemoveEmptyFilesView import RemoveEmptyFilesView
@@ -22,7 +23,9 @@ from src.application.view.UnusedSoftwareView import UnusedSoftwareView
 from src.domain.service.compare.CompareBinary import CompareBinary
 from src.domain.service.compare.CompareFileName import CompareFileName
 from src.domain.service.folder.CheckFolder import CheckFolder
+from src.domain.service.kill.KillProcess import KillProcess
 from src.domain.service.list.ListDuplicate import ListDuplicate
+from src.domain.service.list.ListIdleProcess import ListIdleProcess
 from src.domain.service.list.ListOldFiles import ListOldFiles
 from src.domain.service.list.ListSoftwareUpdate import ListSoftwareUpdate
 from src.domain.service.list.ListStaleDependency import ListStaleDependency
@@ -49,6 +52,7 @@ from src.infrastructure.repository.GitHubReleaseRepository import GitHubReleaseR
 from src.infrastructure.repository.ImageRepository import ImageRepository
 from src.infrastructure.repository.InstallationRepository import InstallationRepository
 from src.infrastructure.repository.InstalledSoftwareRepository import InstalledSoftwareRepository
+from src.infrastructure.repository.ProcessRepository import ProcessRepository
 from src.infrastructure.repository.SettingsRepository import SettingsRepository
 from src.infrastructure.repository.SoftwareUpdateRepository import SoftwareUpdateRepository
 from src.infrastructure.repository.StaleDependencyRepository import StaleDependencyRepository
@@ -68,6 +72,7 @@ class SortMyShit:
         FileInfoRepository,
         FileSystemRepository,
         ImageRepository,
+        ProcessRepository,
         TmpStorageRepository,
         GitHubReleaseRepository,
         InstallationRepository,
@@ -95,6 +100,8 @@ class SortMyShit:
         SoftwareUpdateRepository,
         ListSoftwareUpdate,
         UpdateSoftware,
+        ListIdleProcess,
+        KillProcess,
         RemoveEmptyFolder,
         RemoveEmptyFile,
         RemoveDuplicate,
@@ -116,6 +123,7 @@ class SortMyShit:
         "InstallationRepositoryInterface": InstallationRepository,
         "InstalledSoftwareRepositoryInterface": InstalledSoftwareRepository,
         "ImageRepositoryInterface": ImageRepository,
+        "ProcessRepositoryInterface": ProcessRepository,
         "SoftwareUpdateRepositoryInterface": SoftwareUpdateRepository,
         "StaleDependencyRepositoryInterface": StaleDependencyRepository,
     }
@@ -129,6 +137,7 @@ class SortMyShit:
         "unused_software": UnusedSoftwareView,
         "stale_dependencies": StaleDependenciesView,
         "software_updates": SoftwareUpdatesView,
+        "memory": MemoryView,
         "console": ConsoleView,
         "settings": SettingsView,
         "appearance": AppearanceView,
