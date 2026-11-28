@@ -1,5 +1,5 @@
 from os import path as os_path, scandir as os_scandir
-from tkinter import Frame, StringVar
+from tkinter import Frame
 
 from src.application.component.SMSButton import SMSButton
 from src.application.component.SMSDialog import SMSDialog
@@ -29,11 +29,8 @@ class SMSFolderDialog(SMSDialog):
         self.minsize(self.MINIMUM_WIDTH, self.MINIMUM_HEIGHT)
         self.body.rowconfigure(1, weight=1)
 
-        self.folder = StringVar(self)
-
-        entry = SMSEntry(container=self.body, theme=theme, string_var=self.folder, width=40)
-        entry.entry.bind("<Return>", lambda event: self.__open_typed())
-        entry.grid(row=0, column=0, sticky="ew")
+        self.field = SMSEntry(container=self.body, theme=theme, width=40, on_submit=self.__open_typed)
+        self.field.grid(row=0, column=0, sticky="ew")
 
         SMSButton(
             container=self.body,
@@ -62,15 +59,15 @@ class SMSFolderDialog(SMSDialog):
     def __open_typed(self):
         """Return in the field opens what was typed, and goes no further: it would
         otherwise also press Select."""
-        self.__open(self.folder.get())
+        self.__open(self.field.get())
         return "break"
 
     def __open_parent(self):
-        self.__open(os_path.dirname(self.folder.get()))
+        self.__open(os_path.dirname(self.field.get()))
 
     def __select(self):
-        if os_path.isdir(self.folder.get()):
-            self.close(self.folder.get())
+        if os_path.isdir(self.field.get()):
+            self.close(self.field.get())
 
     def __open(self, folder: str):
         folder = os_path.abspath(os_path.expanduser(folder.strip() or "~"))
@@ -85,7 +82,7 @@ class SMSFolderDialog(SMSDialog):
             self.__show_message(f"Cannot open {folder}: {failure.strerror or failure}")
             return
 
-        self.folder.set(folder)
+        self.field.set(folder)
         self.listing.reload()
 
         if not names:
@@ -106,7 +103,7 @@ class SMSFolderDialog(SMSDialog):
         chevron.grid(row=0, column=1, sticky="e")
 
         for widget in (row, label, chevron):
-            widget.bind("<Button-1>", lambda event: self.__open(os_path.join(self.folder.get(), name)))
+            widget.bind("<Button-1>", lambda event: self.__open(os_path.join(self.field.get(), name)))
             widget.bind("<Enter>", lambda event: self.__paint(row, self.theme.surface))
             widget.bind("<Leave>", lambda event: self.__paint(row, self.theme.background))
 

@@ -1,4 +1,5 @@
-from tkinter import Frame, StringVar
+from tkinter import Frame
+from typing import Callable
 
 from src.application.component.SMSButton import SMSButton
 from src.application.component.SMSEntry import SMSEntry
@@ -9,14 +10,16 @@ from src.domain.entity.Theme import Theme
 
 class SMSInputWithLabel(Frame):
     """A folder field with a browse button, labelled unless text is None: a field that
-    finishes a sentence written beside it has its label already."""
+    finishes a sentence written beside it has its label already. on_change hears the
+    folder whether it was typed or browsed to."""
 
     def __init__(
         self,
         container,
         theme: Theme,
         text: str | None,
-        setting_var: StringVar,
+        value: str,
+        on_change: Callable[[str], None],
         width: int = 20,
     ):
         super().__init__(master=container, background=theme.background)
@@ -31,12 +34,14 @@ class SMSInputWithLabel(Frame):
                 text=text,
             ).grid(row=0, column=0, sticky="w", pady=(0, 4))
 
-        SMSEntry(
+        field = SMSEntry(
             container=self,
             theme=theme,
-            string_var=setting_var,
+            value=value,
             width=width,
-        ).grid(row=1, column=0, sticky="ew")
+            on_change=on_change,
+        )
+        field.grid(row=1, column=0, sticky="ew")
 
         SMSButton(
             container=self,
@@ -44,12 +49,12 @@ class SMSInputWithLabel(Frame):
             text="Browse",
             variant="ghost",
             width=8,
-            command=lambda: self.__browse(setting_var),
+            command=lambda: self.__browse(field),
         ).grid(row=1, column=1, sticky="e", padx=(10, 0))
 
-    def __browse(self, setting_var: StringVar):
+    def __browse(self, field: SMSEntry):
         """The browser opens on the folder already set, when it is one."""
-        folder = SMSFolderDialog.ask(self, self.theme, setting_var.get())
+        folder = SMSFolderDialog.ask(self, self.theme, field.get())
 
         if folder:
-            setting_var.set(folder)
+            field.set(folder)

@@ -1,5 +1,5 @@
 from colorsys import hls_to_rgb
-from tkinter import Frame, StringVar
+from tkinter import Frame
 
 from src.application.component.SMSDialog import SMSDialog
 from src.application.component.SMSEntry import SMSEntry
@@ -20,19 +20,17 @@ class SMSColorDialog(SMSDialog):
     def __init__(self, parent, theme: Theme, title: str, color: str):
         super().__init__(parent, theme, title, cancel_value=None)
 
-        self.color = StringVar(self, value=color.upper())
         self.swatches = {}
 
         self.__create_swatches().grid(row=0, column=0, sticky="w")
-        self.__create_value_row().grid(row=1, column=0, sticky="w", pady=(18, 0))
+        self.__create_value_row(color.upper()).grid(row=1, column=0, sticky="w", pady=(18, 0))
 
         self.set_buttons([
             ("Cancel", self.cancel, "ghost"),
             ("Apply", self.__apply, "primary"),
         ])
 
-        self.color.trace_add("write", lambda name, index, mode: self.__show(self.color.get()))
-        self.__show(self.color.get())
+        self.__show(self.field.get())
 
     @classmethod
     def ask(cls, parent, theme: Theme, color: str, title: str = "Pick a color") -> str | None:
@@ -67,12 +65,12 @@ class SMSColorDialog(SMSDialog):
                     cursor="hand2",
                 )
                 swatch.grid(row=row, column=column, padx=2, pady=2)
-                swatch.bind("<Button-1>", lambda event, color=color: self.color.set(color))
+                swatch.bind("<Button-1>", lambda event, color=color: self.field.set(color))
                 self.swatches[color] = swatch
 
         return grid
 
-    def __create_value_row(self) -> Frame:
+    def __create_value_row(self, color: str) -> Frame:
         row = Frame(self.body, background=self.theme.background)
 
         self.preview = Frame(
@@ -84,9 +82,8 @@ class SMSColorDialog(SMSDialog):
         )
         self.preview.grid(row=0, column=0, sticky="w")
 
-        SMSEntry(container=row, theme=self.theme, string_var=self.color, width=10).grid(
-            row=0, column=1, sticky="w", padx=(12, 0)
-        )
+        self.field = SMSEntry(container=row, theme=self.theme, value=color, width=10, on_change=self.__show)
+        self.field.grid(row=0, column=1, sticky="w", padx=(12, 0))
 
         SMSLabel(container=row, text="#RRGGBB", bg=self.theme.background, fg=self.theme.muted).grid(
             row=0, column=2, sticky="w", padx=(10, 0)
@@ -106,7 +103,7 @@ class SMSColorDialog(SMSDialog):
             self.preview.config(background=color)
 
     def __apply(self):
-        color = self.color.get().strip().upper()
+        color = self.field.get().strip().upper()
 
         if Theme.is_valid(color):
             self.close(color)

@@ -7,7 +7,7 @@ class IconProvider:
     """Finds the application icon, through AssetPath, and hands it over as a Tk image.
 
     LOGO_SIZE is the side of the side bar logo in pixels, see
-    .claude/recipes/application-layer.md:213.
+    .claude/recipes/application-layer.md:223.
     """
 
     ICON_FILE = "icon.png"
@@ -19,7 +19,7 @@ class IconProvider:
         self.logo_image = None
 
     def get(self) -> PhotoImage:
-        """Held once built, see .claude/recipes/application-layer.md:207."""
+        """Held once built, see .claude/recipes/application-layer.md:217."""
         if self.icon is None:
             self.icon = PhotoImage(file=self.path())
 

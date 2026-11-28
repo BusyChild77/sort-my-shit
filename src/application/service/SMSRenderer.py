@@ -22,7 +22,7 @@ class SMSRenderer:
 
     Below WINDOW_MINIMUM_WIDTH the toolbars and the two folder columns start fighting for
     room; the side bar takes its width out of the window, so it is counted in it.
-    NAVIGATION and ACTION_ENTRIES are described in .claude/recipes/application-layer.md:272.
+    NAVIGATION and ACTION_ENTRIES are described in .claude/recipes/application-layer.md:282.
 
     Closing while an action runs cancels it and waits, CLOSE_GRACE_SECONDS at most, for it
     to stop on the file in hand: a sort cut off in the middle of a copy leaves half a file
@@ -81,7 +81,7 @@ class SMSRenderer:
     def render(self, root: Tk, view_manager: ViewManager):
         """The font is registered before the families are read, see
         .claude/recipes/fonts.md:12, and the icon is applied to the dialogs as well, see
-        .claude/recipes/application-layer.md:209. The update check comes last, so its
+        .claude/recipes/application-layer.md:219. The update check comes last, so its
         prompt has a window to sit over rather than appearing on its own while the
         interface is still being built. The main thread is attached first: every view
         hands its events back through it."""
@@ -212,7 +212,7 @@ class SMSRenderer:
 
     def __bind_scroll_wheel(self):
         """Bound once for the whole application, dialogs included, and handed to the
-        scrolling area under the pointer, see .claude/recipes/application-layer.md:109."""
+        scrolling area under the pointer, see .claude/recipes/application-layer.md:119."""
         for sequence in SMSScrollableFrame.WHEEL_SEQUENCES:
             self.root.bind_all(sequence, lambda event: SMSScrollableFrame.scroll_under_pointer(self.root, event))
 

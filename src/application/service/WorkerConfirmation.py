@@ -9,7 +9,7 @@ class WorkerConfirmation:
     """A yes or no question asked from a worker, answered on the Tk thread.
 
     Claude's tools run in the worker the conversation runs in, and the dialog has to
-    open on the thread Tk runs on, see .claude/recipes/application-layer.md:127. The
+    open on the thread Tk runs on, see .claude/recipes/application-layer.md:137. The
     worker waits for the answer; a window that went away answers no, including one
     closed before the question could be put.
     """

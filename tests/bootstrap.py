@@ -2,6 +2,7 @@ from unittest import TestLoader, TestSuite, TextTestRunner
 
 from tests.MainTest import MainTest
 from tests.application.component.SMSColorDialogTest import SMSColorDialogTest
+from tests.application.component.SMSEntryTest import SMSEntryTest
 from tests.application.component.SMSFolderListTest import SMSFolderListTest
 from tests.application.service.ByteSizeTest import ByteSizeTest
 from tests.application.service.DesktopIdentityTest import DesktopIdentityTest
@@ -90,6 +91,7 @@ from tests.infrastructure.software.WindowsUserAssistTest import WindowsUserAssis
 test_cases = [
     MainTest,
     SMSColorDialogTest,
+    SMSEntryTest,
     SMSFolderListTest,
     ByteSizeTest,
     DesktopIdentityTest,

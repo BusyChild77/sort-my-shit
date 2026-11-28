@@ -1,4 +1,4 @@
-from tkinter import Frame, StringVar
+from tkinter import Frame
 from typing import Callable
 
 from src.application.component.SMSButton import SMSButton
@@ -33,15 +33,11 @@ class SMSFolderList(Frame):
         folders: list[str],
         on_change: Callable,
     ):
-        """folder_vars holds on to every field's variable: Tk drops a variable that
-        nothing references, blanking the field it feeds."""
         super().__init__(master=container, background=theme.background)
         self.columnconfigure(0, weight=1)
         self.theme = theme
         self.folders = list(folders)
         self.on_change = on_change
-        self.folder_vars = []
-        self.typed_folder = StringVar()
 
         SMSLabel(
             container=self,
@@ -70,13 +66,13 @@ class SMSFolderList(Frame):
         row = Frame(self, background=self.theme.background)
         row.columnconfigure(0, weight=1)
 
-        SMSEntry(
+        typed = SMSEntry(
             container=row,
             theme=self.theme,
-            string_var=self.typed_folder,
             width=self.FIELD_WIDTH,
-            on_submit=self.__add_typed_folder,
-        ).grid(row=0, column=0, sticky="ew")
+            on_submit=lambda: self.__add_typed_folder(typed),
+        )
+        typed.grid(row=0, column=0, sticky="ew")
 
         SMSButton(
             container=row,
@@ -84,7 +80,7 @@ class SMSFolderList(Frame):
             text="Add",
             variant="ghost",
             width=6,
-            command=self.__add_typed_folder,
+            command=lambda: self.__add_typed_folder(typed),
         ).grid(row=0, column=1, sticky="e", padx=(10, 0))
 
         SMSButton(
@@ -98,9 +94,9 @@ class SMSFolderList(Frame):
 
         return row
 
-    def __add_typed_folder(self):
-        if self.__add(self.cleaned(self.typed_folder.get())):
-            self.typed_folder.set("")
+    def __add_typed_folder(self, typed: SMSEntry):
+        if self.__add(self.cleaned(typed.get())):
+            typed.set("")
 
     def __browse_folder(self):
         self.__add(SMSFolderDialog.ask(self, self.theme, self.folders[-1] if self.folders else ""))
@@ -126,8 +122,6 @@ class SMSFolderList(Frame):
         for child in list(self.rows.children.values()):
             child.destroy()
 
-        self.folder_vars.clear()
-
         if not self.folders:
             SMSLabel(
                 container=self.rows,
@@ -147,13 +141,10 @@ class SMSFolderList(Frame):
         row = Frame(self.rows, background=self.theme.background)
         row.columnconfigure(0, weight=1)
 
-        folder_var = StringVar(value=folder)
-        self.folder_vars.append(folder_var)
-
         SMSEntry(
             container=row,
             theme=self.theme,
-            string_var=folder_var,
+            value=folder,
             width=self.FIELD_WIDTH,
             state="readonly",
         ).grid(row=0, column=0, sticky="ew")

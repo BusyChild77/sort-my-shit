@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from tkinter import Frame, StringVar
+from tkinter import Frame
 from typing import Callable
 
 from src.application.component.SMSButton import SMSButton
@@ -108,7 +108,7 @@ class SMSView(ABC, Frame):
         settings maps a setting name to its label. A setting holding a list of folders
         is rendered as an editable list, a single folder as a field with a browse button.
         The two rules around it are drawn here, see
-        .claude/recipes/application-layer.md:74.
+        .claude/recipes/application-layer.md:84.
         """
         self.folder_settings_repository = settings_repository
         self.folder_settings = settings
@@ -196,7 +196,7 @@ class SMSView(ABC, Frame):
         off with no way of reaching it.
 
         The re-flow is bound on the scrolled area and not on the view, see
-        .claude/recipes/application-layer.md:153, with add="+" so the frame keeps the
+        .claude/recipes/application-layer.md:163, with add="+" so the frame keeps the
         handler holding its own scroll region.
         """
         scroller = SMSScrollableFrame(self, self.theme)
@@ -416,17 +416,12 @@ class SMSView(ABC, Frame):
                 on_change=lambda folders: self.folder_settings_repository.save_one(setting_name, folders),
             )
 
-        setting_var = StringVar(value=value)
-        setting_var.trace_add(
-            "write",
-            lambda name, index, mode: self.folder_settings_repository.save_one(setting_name, setting_var.get()),
-        )
-
         return SMSInputWithLabel(
             container=self.folders,
             theme=self.theme,
             text=label,
-            setting_var=setting_var,
+            value=value,
+            on_change=lambda folder: self.folder_settings_repository.save_one(setting_name, folder),
         )
 
     def __change_current_state(self, text: str):

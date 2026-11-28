@@ -1,5 +1,3 @@
-from tkinter import StringVar
-
 from src.application.component.SMSInputWithLabel import SMSInputWithLabel
 from src.application.component.SMSTextBox import SMSTextBox
 from src.application.service.MainThread import MainThread
@@ -69,13 +67,13 @@ class ClaudeView(SMSView):
         self.subscribe("assistant", self.answer.append)
 
     def __create_folder_field(self, toolbar) -> SMSInputWithLabel:
-        folder = StringVar(self, value=self.settings_repository.fetch_one("assistant_sort_folder"))
-        folder.trace_add(
-            "write",
-            lambda name, index, mode: self.settings_repository.save_one("assistant_sort_folder", folder.get()),
+        return SMSInputWithLabel(
+            container=toolbar,
+            theme=self.theme,
+            text=None,
+            value=self.settings_repository.fetch_one("assistant_sort_folder"),
+            on_change=lambda folder: self.settings_repository.save_one("assistant_sort_folder", folder),
         )
-
-        return SMSInputWithLabel(container=toolbar, theme=self.theme, text=None, setting_var=folder)
 
     def __ask_to_sort(self):
         self.__ask(

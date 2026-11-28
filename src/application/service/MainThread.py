@@ -5,7 +5,7 @@ from typing import Callable
 
 class MainThread:
     """The one way back to the Tk thread from a worker, see
-    .claude/recipes/application-layer.md:184.
+    .claude/recipes/application-layer.md:194.
 
     Tk may only be touched from the thread running its loop. tkinter does carry a call
     made from another thread over to that one, but the caller then waits until it has

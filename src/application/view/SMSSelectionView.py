@@ -11,7 +11,7 @@ class SMSSelectionView(SMSView):
     """A screen listing what could be acted on, and acting on what the user ticked:
     unused software, stale dependencies, software updates and idle processes. Nothing
     starts ticked, so every item acted on is one the user picked, see
-    .claude/recipes/application-layer.md:52.
+    .claude/recipes/application-layer.md:62.
 
     A subclass names its search, its action and how a result reads, and may ask before
     acting through confirm.

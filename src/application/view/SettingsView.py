@@ -1,5 +1,3 @@
-from tkinter import BooleanVar, StringVar
-
 from src.application.component.SMSButton import SMSButton
 from src.application.component.SMSCheckButton import SMSCheckButton
 from src.application.component.SMSEntry import SMSEntry
@@ -143,28 +141,26 @@ class SettingsView(SMSView):
         or under minimum, goes back to the saved value."""
         self.__label(section, row, label)
 
-        number = StringVar(self, value=str(self.settings_repository.fetch_one(setting_name)))
         entry = SMSEntry(
             container=section.get_body(),
             theme=self.theme,
-            string_var=number,
+            value=str(self.settings_repository.fetch_one(setting_name)),
             width=8,
-            on_submit=lambda: self.__save_number(setting_name, number, minimum),
+            accepts=self.__is_number,
+            on_submit=lambda: self.__save_number(setting_name, entry, minimum),
+            on_leave=lambda: self.__save_number(setting_name, entry, minimum),
         )
-        entry.entry.configure(
-            validate="key",
-            validatecommand=(entry.entry.register(self.__is_number), "%P"),
-        )
-        entry.entry.bind("<FocusOut>", lambda event: self.__save_number(setting_name, number, minimum))
         entry.grid(row=row + 1, column=0, sticky="w")
 
-    def __save_number(self, setting_name: str, number: StringVar, minimum: int):
-        if not number.get() or int(number.get()) < minimum:
-            number.set(str(self.settings_repository.fetch_one(setting_name)))
+    def __save_number(self, setting_name: str, entry: SMSEntry, minimum: int):
+        typed = entry.get()
+
+        if not typed or int(typed) < minimum:
+            entry.set(str(self.settings_repository.fetch_one(setting_name)))
             return
 
-        if int(number.get()) != self.settings_repository.fetch_one(setting_name):
-            self.settings_repository.save_one(setting_name, int(number.get()))
+        if int(typed) != self.settings_repository.fetch_one(setting_name):
+            self.settings_repository.save_one(setting_name, int(typed))
 
     @staticmethod
     def __is_number(value: str) -> bool:
@@ -214,21 +210,20 @@ class SettingsView(SMSView):
         section = SMSSection(container, self.theme, "Claude")
         self.__label(section, 0, "API key")
 
-        api_key = StringVar(self, value=self.settings_repository.fetch_one("claude_api_key"))
-        api_key.trace_add(
-            "write",
-            lambda name, index, mode: self.settings_repository.save_one("claude_api_key", api_key.get().strip()),
-        )
-
-        entry = SMSEntry(container=section.get_body(), theme=self.theme, string_var=api_key, width=30)
-        entry.entry.configure(show="•")
-        entry.grid(row=1, column=0, sticky="w")
+        SMSEntry(
+            container=section.get_body(),
+            theme=self.theme,
+            value=self.settings_repository.fetch_one("claude_api_key"),
+            width=30,
+            show="•",
+            on_change=lambda api_key: self.settings_repository.save_one("claude_api_key", api_key.strip()),
+        ).grid(row=1, column=0, sticky="w")
 
         return section
 
     def __create_support_section(self, container) -> SMSSection:
         """The line under the links stays out of the layout until a link refuses to open,
-        see .claude/recipes/application-layer.md:245."""
+        see .claude/recipes/application-layer.md:255."""
         section = SMSSection(container, self.theme, "Support")
 
         SMSLabel(
@@ -306,12 +301,10 @@ class SettingsView(SMSView):
             self.update_state.set_text(message)
 
     def __check_button(self, container, setting_name: str, text: str) -> SMSCheckButton:
-        boolean_var = BooleanVar(value=self.settings_repository.fetch_one(setting_name))
-
         return SMSCheckButton(
             container=container,
             theme=self.theme,
             text=text,
-            variable=boolean_var,
-            command=lambda: self.settings_repository.save_one(setting_name, boolean_var.get()),
+            checked=self.settings_repository.fetch_one(setting_name),
+            on_toggle=lambda checked: self.settings_repository.save_one(setting_name, checked),
         )

@@ -1,7 +1,11 @@
+import sys
+import threading
+
+from gc import collect
 from os import environ as os_environ
 from pathlib import Path
 from threading import Thread
-from time import perf_counter, sleep
+from time import perf_counter
 from tkinter import TclError
 from unittest import SkipTest, TestCase
 
@@ -25,6 +29,12 @@ class InterfaceBenchmark(TestCase):
     The window is mapped, so everything is laid out and drawn as it is for a user, but
     fully transparent and out of the window manager's hands: run on a desktop, it shows
     nothing and takes no focus. Under CI it needs a display, which xvfb-run provides.
+    Between two clicks the window's own main loop runs, as it does for a user.
+
+    Timings are not all it checks. After each step a worker collects the garbage the step
+    left behind: a Tk object left to the collector then calls Tk from that worker, which
+    raises once the main loop has stopped, rather than costing a second at random as it
+    did in CI. That, and anything else raised during cleanup or in a thread, fails the run.
     """
 
     FILES = int(os_environ.get("SORTMYSHIT_BENCHMARK_FILES", "5000"))
@@ -32,6 +42,7 @@ class InterfaceBenchmark(TestCase):
     EVENTS = 10000
     PAGES = 20
     TIMEOUT_SECONDS = 600
+    CHECK_MS = 1
 
     BUDGETS = {
         "Open the window": 3.0,
@@ -56,6 +67,8 @@ class InterfaceBenchmark(TestCase):
         cls.folder.create()
         cls.folder.write_settings()
         cls.timings = {}
+        cls.troubles = []
+        cls.__record_troubles()
 
         started = perf_counter()
 
@@ -63,6 +76,7 @@ class InterfaceBenchmark(TestCase):
             cls.services, cls.views, cls.root = SortMyShit.build(RunDirectory.at(str(cls.folder.run)))
         except TclError as failure:
             cls.folder.remove()
+            cls.__stop_recording_troubles()
             raise SkipTest(f"no display to open the window on, run it under xvfb-run: {failure}")
 
         cls.root.overrideredirect(True)
@@ -75,6 +89,7 @@ class InterfaceBenchmark(TestCase):
 
     @classmethod
     def tearDownClass(cls):
+        cls.__stop_recording_troubles()
         cls.folder.remove()
         cls.__report()
 
@@ -112,16 +127,22 @@ class InterfaceBenchmark(TestCase):
 
         self.__step("Close the window", self.renderer.close)
 
+        with self.subTest("Nothing left to the collector, nothing raised along the way"):
+            self.assertEqual(self.troubles, [])
+
     def __step(self, name: str, action, per: int = 1, measured_already: bool = False):
         """Runs action, records how long it took, divided by per for a step repeated
         that many times, and holds it to its budget -- each step on its own, so one over
-        budget does not hide how the others did."""
+        budget does not hide how the others did. The garbage it left is collected on a
+        worker once it is timed."""
         if not measured_already:
             started = perf_counter()
             result = action()
             self.timings[name] = (perf_counter() - started) / per
         else:
             result = None
+
+        self.__collect_on_a_worker()
 
         with self.subTest(name):
             self.assertLessEqual(self.timings[name], self.BUDGETS[name], f"{name} took {self.timings[name]:.3f} s")
@@ -184,16 +205,29 @@ class InterfaceBenchmark(TestCase):
         self.__until(lambda: not worker.is_alive() and self.__lines(console) - lines_before == self.EVENTS)
 
     def __until(self, condition):
-        """The Tk loop runs meanwhile, as it does for a user: the workers hand their
-        results back through it."""
+        """The window's own main loop runs meanwhile, as it does for a user: the workers
+        hand their results back through it."""
         deadline = perf_counter() + self.TIMEOUT_SECONDS
 
-        while not condition():
-            self.assertLess(perf_counter(), deadline, "the interface never came back")
-            self.root.update()
-            sleep(0.001)
+        def check():
+            if condition() or perf_counter() > deadline:
+                self.root.quit()
+            else:
+                self.root.after(self.CHECK_MS, check)
 
+        self.root.after(self.CHECK_MS, check)
+        self.root.mainloop()
+
+        self.assertTrue(condition(), "the interface never came back")
         self.__drawn()
+
+    @staticmethod
+    def __collect_on_a_worker():
+        """The main loop has stopped meanwhile, so a Tk object freed here raises rather
+        than being carried over to the window's thread."""
+        worker = Thread(target=collect)
+        worker.start()
+        worker.join()
 
     def __drawn(self):
         self.root.update_idletasks()
@@ -205,6 +239,20 @@ class InterfaceBenchmark(TestCase):
     @staticmethod
     def __lines(console) -> int:
         return int(console.index("end-1c").split(".")[0])
+
+    @classmethod
+    def __record_troubles(cls):
+        cls.hooks = (sys.unraisablehook, threading.excepthook)
+        sys.unraisablehook = lambda unraisable: cls.troubles.append(
+            f"{unraisable.exc_type.__name__}: {unraisable.exc_value}, {unraisable.err_msg or 'while freeing'} {unraisable.object!r}"
+        )
+        threading.excepthook = lambda raised: cls.troubles.append(
+            f"{raised.exc_type.__name__}: {raised.exc_value}, in {raised.thread.name if raised.thread else 'a thread'}"
+        )
+
+    @classmethod
+    def __stop_recording_troubles(cls):
+        sys.unraisablehook, threading.excepthook = cls.hooks
 
     @classmethod
     def __report(cls):

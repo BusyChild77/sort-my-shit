@@ -22,6 +22,16 @@ platform's and ignore the palette and the fonts entirely; importing one is a bug
 popup subclasses `SMSDialog`, fills its `body` and calls `set_buttons`; `show()` blocks
 until it closes and answers the value it was closed with.
 
+**A Tk variable belongs to one `SMSEntry`, and to nothing else.** A variable is a Tcl
+global, freeing one calls Tk, and Tk may only be called from the window's thread. Left
+inside a destroyed widget — and every widget sits in a reference cycle with its children —
+a variable is freed by the garbage collector on whatever thread it runs next, often a
+scan's worker: in CI that cost a scan a second per variable, and one with a trace was
+never freed at all. So the field keeps its text in a variable of its own and lets go of it
+in `destroy()`, on the thread destroying it, and everything else hands a field a `value`
+and an `on_change`; `SMSCheckButton` takes `checked` and `on_toggle`. `SMSEntryTest` fails
+when anything else makes one, and the benchmark when one is left to the collector.
+
 ## Views (`view/`)
 
 One screen per file, subclassing `SMSView`, registered under a short name in

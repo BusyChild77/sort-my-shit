@@ -28,7 +28,17 @@ how long it took — a step that silently did nothing would be fast too.
 
 The window is mapped, so everything is laid out and drawn as it is for a user, but fully
 transparent and out of the window manager's hands: run on a desktop, it shows nothing and
-takes no focus.
+takes no focus. Between two clicks the window's own main loop runs, as it does for a user:
+pumping it by hand instead turns a stray call into Tk from a worker into a second's wait,
+which is how two scans once read four seconds in CI and well under one on a desktop.
+
+## What else fails it
+
+Timings are not all it holds the interface to. After each step a worker collects the
+garbage the step left, with the main loop stopped: a Tk object left to the collector
+then calls Tk from that worker and raises, every run, rather than at random when Python
+happens to collect. Anything raised while an object is freed, or in a thread, is recorded
+along the way, and the run fails on the first of them with the list.
 
 ## Budgets
 
