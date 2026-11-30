@@ -5,6 +5,7 @@ from src.application.component.SMSScrollableFrame import SMSScrollableFrame
 from src.application.component.SMSSidebar import SMSSidebar
 from src.application.service.FontProvider import FontProvider
 from src.application.service.IconProvider import IconProvider
+from src.application.service.IdleWatch import IdleWatch
 from src.application.service.MainThread import MainThread
 from src.application.service.RatingPrompt import RatingPrompt
 from src.application.service.Shortcut import Shortcut
@@ -68,6 +69,7 @@ class SMSRenderer:
         tagline_provider: TaglineProvider,
         update_prompt: UpdatePrompt,
         rating_prompt: RatingPrompt,
+        idle_watch: IdleWatch,
     ):
         self.theme_provider = theme_provider
         self.event_manager = event_manager
@@ -78,6 +80,7 @@ class SMSRenderer:
         self.tagline_provider = tagline_provider
         self.update_prompt = update_prompt
         self.rating_prompt = rating_prompt
+        self.idle_watch = idle_watch
         self.current_view_name = "sort_files"
         self.closing = False
 
@@ -87,7 +90,8 @@ class SMSRenderer:
         .claude/recipes/application-layer.md:219. The update check comes last, so its
         prompt has a window to sit over rather than appearing on its own while the
         interface is still being built, and the request for a rating after it. The main
-        thread is attached first: every view hands its events back through it."""
+        thread is attached first: every view hands its events back through it. The
+        processes are watched from then on, see IdleWatch."""
         self.root = root
         self.view_manager = view_manager
 
@@ -113,6 +117,7 @@ class SMSRenderer:
 
         self.update_prompt.check_on_startup(root)
         self.rating_prompt.check_on_startup(root)
+        self.idle_watch.start()
 
     def reload(self):
         """Rebuild every widget against the current theme, once the click that
@@ -125,6 +130,8 @@ class SMSRenderer:
         self.__render_chrome()
 
     def close(self):
+        self.idle_watch.stop()
+
         if self.closing or not self.task_runner.is_running():
             self.root.destroy()
             return

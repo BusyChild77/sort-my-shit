@@ -10,6 +10,14 @@ class ProcessRepositoryInterface(ABC):
         pass
 
     @abstractmethod
+    def fetch_one(self, pid: int) -> RunningProcess | None:
+        """The process holding pid now, read the way fetch_all reads it. None when no
+        process holds it, or when it will not say what fetch_all asks, which fetch_all
+        leaves out as well. It may be another process than the one listed with that pid:
+        compare the creation time."""
+        pass
+
+    @abstractmethod
     def own_pid(self) -> int:
         pass
 

@@ -24,7 +24,7 @@ anything else in the project.
 - `task/` — the `CancellationInterface` a long run is stopped through.
 - `repository/` — the interfaces the infrastructure layer implements.
 - `service/` — one folder per verb: `assist/`, `batch/`, `compare/`, `folder/`, `kill/`,
-  `list/`, `rate/`, `remove/`, `sort/`, `update/`. `batch/RunPerSource` is what removing software,
+  `list/`, `rate/`, `remove/`, `sort/`, `update/`, `watch/`. `batch/RunPerSource` is what removing software,
   removing stale dependencies and updating share, see
   [installed-software.md](installed-software.md).
 
@@ -162,14 +162,45 @@ both read the same setting the same way.
 
 ## Idle processes
 
-`ListIdleProcess` looks at this user's processes twice, `SAMPLE_SECONDS` apart, and lists
-the ones whose processor time did not move, most memory first. Only a process seen at
-both looks, with the same creation time, counts: one that started during the watch, or a
-pid handed to a new process meanwhile, was not watched for the whole of it. The app
-itself and every process it was started from are spared, since ending the terminal it
-runs in ends it too, and so are `PROTECTED_NAMES`, what a desktop session stands on.
+A process is idle when it has not run for `ListIdleProcess.IDLE_SECONDS`, an hour.
+Nothing on Linux, macOS or Windows says when a process last ran, only how much processor
+time it has used so far, so the app has to watch for that hour itself. Nobody waits an
+hour for a scan, so the watching is spread over the time the app is open.
 
-Idle over a few seconds is not unused: an editor nobody is typing into is idle. That is
+`WatchProcess.look()` reads every process and keeps, in a `ProcessSighting` per process,
+the stretch its last run falls in: it has not run since `quiet_since`, and it last ran
+some time after `ran_after`. Processor time only ever grows, so two looks finding the same
+amount say the process did not run between them, however far apart they are and whether
+the app was open in between. **That is why the record outlives the app**:
+`ProcessSightingRepository` keeps it in `processes.json`, and a process left alone since
+yesterday's launch is idle at today's first look. A process seen for the first time, or a
+pid now held by a process created at another time, starts again from that look, since it
+may have run at any time since it was created. The time is taken once every process has
+been read, so none can have run after the moment it is recorded as quiet since.
+
+`IdleWatch`, in the application layer, looks every `INTERVAL_SECONDS` while the window is
+open, which keeps `ran_after` within a few minutes of the run it bounds, and
+`ListIdleProcess` takes a fresh look of its own. It lists the processes quiet for the
+hour at least, most memory first. **A process it cannot tell about is counted and left out,
+never listed**: one that last ran either side of an hour ago, and every one at the first
+look the app ever takes. The count goes on the end of the status, with the minute by
+which all of them will have been watched for the hour, so a first look finding nothing
+does not read as nothing idle. The hour is wall clock time: a computer asleep for it
+counts, and its processes did not run.
+
+The app itself and every process it was started from are spared, since ending the
+terminal it runs in ends it too, and so are `PROTECTED_NAMES`, what a desktop session
+stands on.
+
+Idle for an hour is still not unused: an editor left open over lunch is idle. That is
 why the screen ticks nothing, and why `KillProcess` goes through the repository's
 `terminate`, which asks the process to end before ending it, and leaves a pid alone when
 it now belongs to another process.
+
+**`KillProcess` asks every process again before ending it**, as every removal does:
+`ProcessRepository.fetch_one` reads it the way the listing did, and one whose processor
+time moved since is in use again, kept and logged rather than counted as a failure. One
+that has ended meanwhile, or whose pid another process now holds, is left alone. All of
+them are asked before the first is ended, not each in turn: ending one process of an
+application wakes its others up, and a helper answering its parent's end is not someone
+using it.

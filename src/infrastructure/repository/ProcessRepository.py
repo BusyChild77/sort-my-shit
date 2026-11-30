@@ -32,24 +32,20 @@ class ProcessRepository(ProcessRepositoryInterface):
 
         for process in psutil.process_iter():
             try:
-                info = process.as_dict(attrs=self.ATTRIBUTES)
+                running = self.__running(process.as_dict(attrs=self.ATTRIBUTES))
             except psutil.NoSuchProcess:
                 continue
 
-            if any(info.get(attribute) is None for attribute in self.ATTRIBUTES):
-                continue
-
-            processes.append(RunningProcess(
-                pid=info["pid"],
-                name=info["name"],
-                username=info["username"],
-                memory=info["memory_info"].rss,
-                cpu_time=info["cpu_times"].user + info["cpu_times"].system,
-                created=info["create_time"],
-                parent_pid=info["ppid"],
-            ))
+            if running is not None:
+                processes.append(running)
 
         return processes
+
+    def fetch_one(self, pid: int) -> RunningProcess | None:
+        try:
+            return self.__running(psutil.Process(pid).as_dict(attrs=self.ATTRIBUTES))
+        except psutil.NoSuchProcess:
+            return None
 
     def own_pid(self) -> int:
         return getpid()
@@ -81,3 +77,19 @@ class ProcessRepository(ProcessRepositoryInterface):
             return False
 
         return True
+
+    def __running(self, info: dict) -> RunningProcess | None:
+        """fetch_all and fetch_one read a process the one same way: the processor times
+        they hand back are compared for equality."""
+        if any(info.get(attribute) is None for attribute in self.ATTRIBUTES):
+            return None
+
+        return RunningProcess(
+            pid=info["pid"],
+            name=info["name"],
+            username=info["username"],
+            memory=info["memory_info"].rss,
+            cpu_time=info["cpu_times"].user + info["cpu_times"].system,
+            created=info["create_time"],
+            parent_pid=info["ppid"],
+        )

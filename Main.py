@@ -2,6 +2,7 @@ from src.application.service.DesktopIdentity import DesktopIdentity
 from src.application.service.EventManager import EventManager
 from src.application.service.FontProvider import FontProvider
 from src.application.service.IconProvider import IconProvider
+from src.application.service.IdleWatch import IdleWatch
 from src.application.service.MainThread import MainThread
 from src.application.service.RatingPrompt import RatingPrompt
 from src.application.service.SMSRenderer import SMSRenderer
@@ -54,6 +55,7 @@ from src.domain.service.sort.SortFile import SortFile
 from src.domain.service.update.ApplyUpdate import ApplyUpdate
 from src.domain.service.update.CheckForUpdate import CheckForUpdate
 from src.domain.service.update.UpdateSoftware import UpdateSoftware
+from src.domain.service.watch.WatchProcess import WatchProcess
 
 from src.infrastructure.logger.LogFileLogger import LogFileLogger
 from src.infrastructure.repository.ClaudeRepository import ClaudeRepository
@@ -64,6 +66,7 @@ from src.infrastructure.repository.ImageRepository import ImageRepository
 from src.infrastructure.repository.InstallationRepository import InstallationRepository
 from src.infrastructure.repository.InstalledSoftwareRepository import InstalledSoftwareRepository
 from src.infrastructure.repository.ProcessRepository import ProcessRepository
+from src.infrastructure.repository.ProcessSightingRepository import ProcessSightingRepository
 from src.infrastructure.repository.SettingsRepository import SettingsRepository
 from src.infrastructure.repository.SoftwareUpdateRepository import SoftwareUpdateRepository
 from src.infrastructure.repository.StaleDependencyRepository import StaleDependencyRepository
@@ -96,6 +99,7 @@ class SortMyShit:
         FileSystemRepository,
         ImageRepository,
         ProcessRepository,
+        ProcessSightingRepository,
         TmpStorageRepository,
         GitHubReleaseRepository,
         InstallationRepository,
@@ -124,6 +128,7 @@ class SortMyShit:
         SoftwareUpdateRepository,
         ListSoftwareUpdate,
         UpdateSoftware,
+        WatchProcess,
         ListIdleProcess,
         KillProcess,
         RemoveEmptyFolder,
@@ -141,6 +146,7 @@ class SortMyShit:
         ScheduleRating,
         RatingPrompt,
         WorkerConfirmation,
+        IdleWatch,
         SMSRenderer,
     ]
 
@@ -156,6 +162,7 @@ class SortMyShit:
         "InstalledSoftwareRepositoryInterface": InstalledSoftwareRepository,
         "ImageRepositoryInterface": ImageRepository,
         "ProcessRepositoryInterface": ProcessRepository,
+        "ProcessSightingRepositoryInterface": ProcessSightingRepository,
         "SoftwareUpdateRepositoryInterface": SoftwareUpdateRepository,
         "StaleDependencyRepositoryInterface": StaleDependencyRepository,
         "AssistantRepositoryInterface": ClaudeRepository,

@@ -42,11 +42,11 @@ class FileInfoRepository(FileInfoRepositoryInterface):
 
     def fetch_all_without_reading(self, folder_path: str) -> list[FileInfo]:
         """Size and access time only, with no partial contents. Opening a file stamps
-        its access time with now, see .claude/recipes/infrastructure-layer.md:91."""
+        its access time with now, see .claude/recipes/infrastructure-layer.md:97."""
         return self.__each(folder_path, self.fetch_one_without_reading)
 
     def fetch_one_without_reading(self, full_path: str) -> FileInfo | None:
-        """Never opens the file either, see .claude/recipes/infrastructure-layer.md:91."""
+        """Never opens the file either, see .claude/recipes/infrastructure-layer.md:97."""
         stat = self.__regular_file_stat(full_path)
 
         if stat is None:

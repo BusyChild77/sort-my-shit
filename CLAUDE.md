@@ -28,11 +28,11 @@ nothing else.
 ```
 src/domain/          pure business logic, no tkinter, no os/shutil, no I/O
   entity/            plain data holders (FileInfo, InstalledSoftware, DuplicateMatch, SortOperation, Theme, Settings, Version, Release, FolderState,
-                     RunningProcess, SoftwareUpdate, StaleDependency, AssistantTool)
+                     RunningProcess, ProcessSighting, SoftwareUpdate, StaleDependency, AssistantTool)
   event/             EventManagerInterface
   task/              CancellationInterface
   repository/        interfaces the outer layers implement
-  service/           the actual behaviour (assist/, batch/, compare/, folder/, kill/, list/, rate/, remove/, sort/, update/)
+  service/           the actual behaviour (assist/, batch/, compare/, folder/, kill/, list/, rate/, remove/, sort/, update/, watch/)
 src/infrastructure/  the outside world: disk access, JSON settings, log file, package managers, processes, Claude
   repository/        implementations of the domain repository interfaces
   logger/            LogFileLogger
@@ -44,7 +44,7 @@ src/application/     everything tkinter
   component/         reusable widgets, all prefixed SMS
   view/              one screen each, subclasses of SMSView, most through SMSAnalysisView or SMSSelectionView
   service/           EventManager, EventBridge, MainThread, TaskRunner, ThemeProvider, IconProvider, AssetPath, Typography, Pagination, Shortcut,
-                     SMSRenderer, UpdatePrompt, RatingPrompt, WorkerConfirmation, Elapsed, ByteSize
+                     SMSRenderer, UpdatePrompt, RatingPrompt, IdleWatch, WorkerConfirmation, Elapsed, ByteSize
 src/manager/         ViewManager
 tests/               mirrors src/, one <ClassName>Test.py per class; benchmark/ times the interface under load
 .claude/recipes/     the detail behind each area, read on demand — see below
@@ -88,7 +88,7 @@ always applies; **read the recipe for the area you are about to touch** before c
 
 | Read this | Before |
 | --- | --- |
-| [domain-layer.md](.claude/recipes/domain-layer.md) | touching `src/domain/` — sorting, duplicate detection, removal, old files, cancelling, progress reporting, and why a folder that did not answer is never an empty one |
+| [domain-layer.md](.claude/recipes/domain-layer.md) | touching `src/domain/` — sorting, duplicate detection, removal, old files, idle processes, cancelling, progress reporting, and why a folder that did not answer is never an empty one |
 | [application-layer.md](.claude/recipes/application-layer.md) | touching `src/application/` — views, components, the worker every action runs in, paging, theming, the side bar and the window chrome |
 | [infrastructure-layer.md](.claude/recipes/infrastructure-layer.md) | touching `src/infrastructure/` — what each repository is allowed to do, and `RunDirectory` |
 | [testing.md](.claude/recipes/testing.md) | writing or changing a test — the coverage that is not negotiable, the naming, and `tests/bootstrap.py` |

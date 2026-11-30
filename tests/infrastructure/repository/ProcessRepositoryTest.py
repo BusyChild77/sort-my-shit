@@ -27,6 +27,25 @@ class ProcessRepositoryTest(TestCase):
         self.assertEqual(child.username, self.repository.current_user())
         self.assertGreater(child.memory, 0)
 
+    def test_given_a_listed_process_when_fetching_it_again_then_it_reads_back_as_it_was_listed(self):
+        """An ending compares the processor time read here with the one listed: two ways
+        of reading it that disagreed would keep every process as one that ran."""
+        listed = self.__child()
+
+        fetched = self.repository.fetch_one(listed.pid)
+
+        self.assertEqual(
+            (fetched.pid, fetched.name, fetched.created, fetched.cpu_time, fetched.parent_pid),
+            (listed.pid, listed.name, listed.created, listed.cpu_time, listed.parent_pid),
+        )
+
+    def test_given_a_process_that_has_ended_when_fetching_it_then_there_is_none(self):
+        pid = self.child.pid
+        self.child.kill()
+        self.child.wait()
+
+        self.assertIsNone(self.repository.fetch_one(pid))
+
     def test_given_a_running_process_when_terminating_it_then_it_ends(self):
         self.assertTrue(self.repository.terminate(self.__child()))
 

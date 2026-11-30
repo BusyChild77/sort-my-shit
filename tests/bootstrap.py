@@ -11,6 +11,7 @@ from tests.application.service.ElapsedTest import ElapsedTest
 from tests.application.service.EventBridgeTest import EventBridgeTest
 from tests.application.service.FontProviderTest import FontProviderTest
 from tests.application.service.IconProviderTest import IconProviderTest
+from tests.application.service.IdleWatchTest import IdleWatchTest
 from tests.application.service.MainThreadTest import MainThreadTest
 from tests.application.service.OtherProjectTest import OtherProjectTest
 from tests.application.service.PaginationTest import PaginationTest
@@ -51,6 +52,7 @@ from tests.domain.service.SortFileTest import SortFileTest
 from tests.domain.service.SpaceToolsTest import SpaceToolsTest
 from tests.domain.service.ToolArgumentsTest import ToolArgumentsTest
 from tests.domain.service.UpdateSoftwareTest import UpdateSoftwareTest
+from tests.domain.service.WatchProcessTest import WatchProcessTest
 from tests.infrastructure.logger.LogFileLoggerTest import LogFileLoggerTest
 from tests.infrastructure.repository.ClaudeRepositoryTest import ClaudeRepositoryTest
 from tests.infrastructure.repository.FileInfoRepositoryTest import FileInfoRepositoryTest
@@ -58,6 +60,7 @@ from tests.infrastructure.repository.FileSystemRepositoryTest import FileSystemR
 from tests.infrastructure.repository.ImageRepositoryTest import ImageRepositoryTest
 from tests.infrastructure.repository.InstalledSoftwareRepositoryTest import InstalledSoftwareRepositoryTest
 from tests.infrastructure.repository.ProcessRepositoryTest import ProcessRepositoryTest
+from tests.infrastructure.repository.ProcessSightingRepositoryTest import ProcessSightingRepositoryTest
 from tests.infrastructure.repository.SettingsRepositoryTest import SettingsRepositoryTest
 from tests.infrastructure.repository.SoftwareUpdateRepositoryTest import SoftwareUpdateRepositoryTest
 from tests.infrastructure.repository.StaleDependencyRepositoryTest import StaleDependencyRepositoryTest
@@ -102,6 +105,7 @@ test_cases = [
     EventBridgeTest,
     FontProviderTest,
     IconProviderTest,
+    IdleWatchTest,
     MainThreadTest,
     OtherProjectTest,
     PaginationTest,
@@ -142,6 +146,7 @@ test_cases = [
     SpaceToolsTest,
     ToolArgumentsTest,
     UpdateSoftwareTest,
+    WatchProcessTest,
     LogFileLoggerTest,
     ClaudeRepositoryTest,
     FileInfoRepositoryTest,
@@ -149,6 +154,7 @@ test_cases = [
     ImageRepositoryTest,
     InstalledSoftwareRepositoryTest,
     ProcessRepositoryTest,
+    ProcessSightingRepositoryTest,
     SettingsRepositoryTest,
     SoftwareUpdateRepositoryTest,
     StaleDependencyRepositoryTest,

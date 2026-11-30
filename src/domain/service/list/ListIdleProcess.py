@@ -1,22 +1,25 @@
-from time import monotonic, sleep
+from datetime import datetime
+from math import ceil
+from time import time
 
+from src.domain.entity.ProcessSighting import ProcessSighting
 from src.domain.entity.RunningProcess import RunningProcess
 from src.domain.event.EventManagerInterface import EventManagerInterface
 from src.domain.repository.ProcessRepositoryInterface import ProcessRepositoryInterface
-from src.domain.task.CancellationInterface import CancellationInterface
+from src.domain.service.watch.WatchProcess import WatchProcess
 
 
 class ListIdleProcess:
-    """The processes of this user that did nothing while they were watched, most memory
-    first, see .claude/recipes/domain-layer.md:150.
+    """The processes of this user that have not run for IDLE_SECONDS or more, most memory
+    first, see .claude/recipes/domain-layer.md:163.
 
     PROTECTED_NAMES are what a desktop session stands on: ending one logs the user out,
     takes the sound or the windows with it, or is refused anyway. They are compared in
     lower case, since Windows and macOS do not agree on how to write them.
     """
 
-    SAMPLE_SECONDS = 3.0
-    POLL_SECONDS = 0.1
+    IDLE_SECONDS = 60 * 60
+    SECONDS_PER_MINUTE = 60
     BYTES_PER_MEGABYTE = 1024 * 1024
 
     PROTECTED_NAMES = frozenset({
@@ -37,47 +40,49 @@ class ListIdleProcess:
         self,
         event_manager: EventManagerInterface,
         process_repository: ProcessRepositoryInterface,
-        cancellation: CancellationInterface,
+        watch_process: WatchProcess,
     ):
         self.event_manager = event_manager
         self.process_repository = process_repository
-        self.cancellation = cancellation
+        self.watch_process = watch_process
 
     def list_idle_processes(self) -> list[RunningProcess]:
-        self.event_manager.trigger("status", f"Watching the running processes for {self.SAMPLE_SECONDS:.0f} seconds")
+        """A process is idle when it has not run since an hour ago, and busy when it ran
+        after that. One that ran some time either side of it, not watched closely enough
+        to say which, is neither: it is counted and left out."""
+        self.event_manager.trigger("status", "Looking at the running processes")
 
-        before = {process.pid: process for process in self.process_repository.fetch_all()}
+        processes, sightings = self.watch_process.look()
+        candidates = self.__candidates(processes)
+        an_hour_ago = time() - self.IDLE_SECONDS
 
-        if not self.__watched():
-            self.event_manager.trigger("status", "Analysis cancelled")
-            return []
-
-        after = self.process_repository.fetch_all()
-        spared = self.__own_lineage(after)
-        user = self.process_repository.current_user()
-
-        idle = [
-            process for process in after
-            if process.pid not in spared and self.__is_idle(process, before.get(process.pid), user)
-        ]
+        idle = [process for process in candidates if sightings[process.pid].quiet_since <= an_hour_ago]
         idle.sort(key=lambda process: process.memory, reverse=True)
 
+        undecided = [
+            sightings[process.pid] for process in candidates
+            if sightings[process.pid].ran_after < an_hour_ago < sightings[process.pid].quiet_since
+        ]
+
         megabytes = sum(process.memory for process in idle) / self.BYTES_PER_MEGABYTE
-        self.event_manager.trigger("status", f"Done. {len(idle)} idle process(es) holding {megabytes:.0f} MB.")
+        self.event_manager.trigger(
+            "status",
+            f"Done. {len(idle)} process(es) idle for an hour or more, holding {megabytes:.0f} MB.{self.__undecided(undecided)}",
+        )
 
         return idle
 
-    def __watched(self) -> bool:
-        """False when cancelled while watching."""
-        deadline = monotonic() + self.SAMPLE_SECONDS
+    def __candidates(self, processes: list[RunningProcess]) -> list[RunningProcess]:
+        spared = self.__own_lineage(processes)
+        user = self.process_repository.current_user()
 
-        while monotonic() < deadline:
-            if self.cancellation.is_cancelled():
-                return False
-
-            sleep(self.POLL_SECONDS)
-
-        return not self.cancellation.is_cancelled()
+        return [
+            process for process in processes
+            if process.pid not in spared
+            and process.username == user
+            and process.memory > 0
+            and process.name.lower() not in self.PROTECTED_NAMES
+        ]
 
     def __own_lineage(self, processes: list[RunningProcess]) -> set[int]:
         """This application and every process it was started from: ending the terminal
@@ -92,14 +97,14 @@ class ListIdleProcess:
 
         return lineage
 
-    def __is_idle(self, process: RunningProcess, earlier: RunningProcess | None, user: str) -> bool:
-        """A process first seen during the watch, or one whose pid was handed to another
-        process meanwhile, was not watched for the whole of it."""
-        return (
-            earlier is not None
-            and earlier.created == process.created
-            and earlier.cpu_time == process.cpu_time
-            and process.username == user
-            and process.memory > 0
-            and process.name.lower() not in self.PROTECTED_NAMES
-        )
+    def __undecided(self, sightings: list[ProcessSighting]) -> str:
+        """Appended to the count, so a process the app has not watched for long enough
+        is never left to read as a busy one. By the minute given, every one of them has
+        been watched for the hour, as long as the app stayed open to look."""
+        if not sightings:
+            return ""
+
+        decided = max(sighting.quiet_since for sighting in sightings) + self.IDLE_SECONDS
+        minute = ceil(decided / self.SECONDS_PER_MINUTE) * self.SECONDS_PER_MINUTE
+
+        return f" {len(sightings)} more may be: look again at {datetime.fromtimestamp(minute):%H:%M} with the app still open."

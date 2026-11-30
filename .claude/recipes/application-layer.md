@@ -315,3 +315,12 @@ window: a folder is typed as often as it is browsed, and pressing S inside a fol
 sent the event up to the window and changed the screen mid-path. Tk's own `Entry` bindings
 drop an Alt keypress instead of inserting it, so a shortcut now reaches the window and
 nothing else. A new binding on the window has to carry a modifier for the same reason.
+
+## Watching the processes (`service/IdleWatch.py`)
+
+`SMSRenderer` starts it once the window is drawn and stops it in `close()`. Every
+`INTERVAL_SECONDS` it asks `WatchProcess` for a look, the first after
+`STARTUP_DELAY_SECONDS`, so that by the time the user opens Free memory the app has seen
+which processes went an hour without running, see [domain-layer.md](domain-layer.md). It
+runs on a thread of its own rather than through `TaskRunner`: a look reports nothing, a
+screen's action must not wait for one, and cancelling that action must not stop the watch.

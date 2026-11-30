@@ -11,7 +11,7 @@ from src.domain.service.list.ListIdleProcess import ListIdleProcess
 
 
 class MemoryView(SMSSelectionView):
-    """The processes that sat idle while they were watched, most memory first. Nothing
+    """The processes that have not run for an hour or more, most memory first. Nothing
     is offered a Select all: a process ended is whatever it held unsaved, lost."""
 
     TITLE = "Free memory"
@@ -39,7 +39,7 @@ class MemoryView(SMSSelectionView):
             ("Find idle processes", self.start_search, "ghost"),
             ("End selected", self.start_action, "primary"),
         ])
-        self.render_body("Find the processes holding memory without doing anything.")
+        self.render_body("Find the processes holding memory that have done nothing for an hour or more.")
         self.render_status()
 
     def find(self) -> list[RunningProcess]:

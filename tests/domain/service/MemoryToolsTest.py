@@ -16,7 +16,7 @@ class MemoryToolsTest(TestCase):
         self.list_idle_process = Mock(ListIdleProcess)
         self.list_idle_process.list_idle_processes.return_value = [self.EDITOR, self.CHAT]
         self.kill_process = Mock(KillProcess)
-        self.kill_process.kill.return_value = 0
+        self.kill_process.kill.return_value = (0, 0)
         self.confirm = Mock(return_value=True)
 
         self.tools = {tool.name: tool for tool in MemoryTools(self.list_idle_process, self.kill_process).build(self.confirm)}
@@ -33,8 +33,16 @@ class MemoryToolsTest(TestCase):
         answer = self.tools["kill_processes"].run({"pids": [10]})
 
         self.kill_process.kill.assert_called_once_with([self.EDITOR])
-        self.assertEqual(answer, "1 process(es) ended, 0 could not be ended.")
+        self.assertEqual(answer, "1 process(es) ended, 0 kept because they ran since they were listed, 0 could not be ended.")
         self.assertEqual(self.confirm.call_args.args[1], ["editor (10), 300 MB"])
+
+    def test_given_a_listed_process_that_ran_since_when_killing_then_claude_is_told_it_was_kept(self):
+        self.tools["list_idle_processes"].run({})
+        self.kill_process.kill.return_value = (1, 0)
+
+        answer = self.tools["kill_processes"].run({"pids": [10, 11]})
+
+        self.assertEqual(answer, "1 process(es) ended, 1 kept because they ran since they were listed, 0 could not be ended.")
 
     def test_given_the_user_declines_when_killing_then_nothing_is_ended(self):
         self.tools["list_idle_processes"].run({})

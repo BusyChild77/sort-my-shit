@@ -13,4 +13,8 @@ log/*
 
 # Local user settings, recreated with defaults on first run
 /settings.json
+
+# What the app last saw of the running processes
+/processes.json
+/processes.json.tmp
 tests/benchmark/InterfaceBenchmark/

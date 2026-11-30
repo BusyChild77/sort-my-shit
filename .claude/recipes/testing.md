@@ -20,7 +20,7 @@ with the tests that prove it, in the same commit. The critical features are:
 - **anything that removes software or ends a process** — which command each manager is
   given, that a removal refuses rather than cascades, that one run covers everything
   picked from a manager, and that a process is never ended in place of another holding
-  its pid;
+  its pid, nor once it has run since it was listed;
 - **what Claude may do** — that an action only ever reaches what a listing returned,
   never runs when the user declines, and that a folder sort cannot leave its folder;
 - **folders that may not be there** — that a folder which did not answer is skipped and

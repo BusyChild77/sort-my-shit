@@ -46,8 +46,9 @@ Every push to `main` publishes a build, on the
   more, and the old revisions snap keeps of every snap.
 - **Update your software** from apt, snap, Flatpak, dnf, pacman, Homebrew, npm, yarn, pip
   and winget, picking what to update.
-- **Free memory**: list the processes holding memory while doing nothing, and end the ones
-  you pick.
+- **Free memory**: list the processes holding memory that have done nothing for an hour or
+  more, and end the ones you pick. The app watches the processes while it is open, so the
+  first look after installing it needs the app left open for that hour.
 - **Ask Claude** to help you optimize memory, clear some space, or sort the files of a
   folder. Claude works through the app's own scans, and nothing is killed, deleted or
   moved until you say yes. Needs a Claude API key, set in Settings.

@@ -4,7 +4,7 @@ from sys import argv as sys_argv, platform as sys_platform
 
 class RunDirectory:
     """The folder the application reads and writes its own files in: settings.json,
-    and the log folder next to it.
+    processes.json, and the log folder next to them.
 
     That is the folder holding what the user launched, so the app stays portable: drop
     the executable anywhere and its settings follow it. Two packaged forms hide the
@@ -18,8 +18,8 @@ class RunDirectory:
 
     MACOS_BUNDLE_DEPTH counts SortMyShit.app/Contents/MacOS/SortMyShit.
 
-    SettingsRepository and LogFileLogger are given the one instance and ask it for
-    path(), resolved the first time it is asked for. at() hands back one that already
+    SettingsRepository, ProcessSightingRepository and LogFileLogger are given the one
+    instance and ask it for path(), resolved the first time it is asked for. at() hands back one that already
     knows its folder, for a run that must not touch the user's own settings.
     """
 

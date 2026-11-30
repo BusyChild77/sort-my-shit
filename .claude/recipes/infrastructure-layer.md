@@ -51,8 +51,14 @@ Covers `src/infrastructure/`. Where the outside world is allowed in: the filesys
   `None`, never a guess.
 - `ProcessRepository` — the running processes, through psutil. A process that refuses to
   say how much memory or processor time it uses is left out rather than listed with none,
-  which would make it look idle. `terminate` compares the creation time first: a pid
-  handed to a new process since it was listed is left alone.
+  which would make it look idle. `fetch_one` reads one process again the same way, for an
+  ending to ask first. `terminate` compares the creation time first: a pid handed to a new
+  process since it was listed is left alone.
+- `ProcessSightingRepository` — `processes.json`, what the last look at the running
+  processes recorded, see [domain-layer.md](domain-layer.md). Pids, times and processor
+  times, never a name. Written beside the old one and swapped in, read again on every
+  look rather than kept, since two copies of the app may both write it; a record that
+  cannot be read reads as nothing recorded, which only ever lists fewer processes.
 - `InstalledSoftwareRepository`, `SoftwareUpdateRepository`, `StaleDependencyRepository` —
   one per question asked of the package managers, each asking the catalogs available
   here; see [installed-software.md](installed-software.md).
@@ -80,10 +86,10 @@ rather than refused.
 
 Not a repository, and the exception to the rule above: it implements no interface because
 the domain has no say in it. It answers one question — which folder the app reads and
-writes its own files in. `SettingsRepository` and `LogFileLogger` are given the one
-instance and ask it for `path()`, resolved the first time either asks;
-`RunDirectory.at(folder)` is one that already knows its folder, which is how the benchmark
-keeps away from the settings of the developer running it.
+writes its own files in. `SettingsRepository`, `ProcessSightingRepository` and
+`LogFileLogger` are given the one instance and ask it for `path()`, resolved the first
+time one of them asks; `RunDirectory.at(folder)` is one that already knows its folder,
+which is how the benchmark keeps away from the settings of the developer running it.
 The packaged forms are what make it non trivial: an AppImage mount is read only, a macOS
 .app buries its binary, and a system wide install is not writable. Package the app a new
 way, and this is the class to extend, with a case in `RunDirectoryTest`.

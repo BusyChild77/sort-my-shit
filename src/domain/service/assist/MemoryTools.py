@@ -31,15 +31,16 @@ class MemoryTools:
         return [
             AssistantTool(
                 "list_idle_processes",
-                "Watch this user's processes for a few seconds and list those that used no processor time, "
-                "most memory first. System and desktop session processes are left out.",
+                "List this user's processes that have used no processor time for an hour or more, most memory "
+                "first. The app watches the processes while it is open, and a process it has not watched for an "
+                "hour yet is not listed. System and desktop session processes are left out.",
                 ToolArguments.NONE,
                 partial(self.__list, listed),
             ),
             AssistantTool(
                 "kill_processes",
                 "End processes returned by list_idle_processes, by pid. The user confirms in a dialog first; "
-                "the result says whether they agreed.",
+                "the result says whether they agreed. A process that has run since it was listed is kept.",
                 self.PIDS,
                 partial(self.__kill, listed, confirm),
             ),
@@ -72,9 +73,12 @@ class MemoryTools:
         if not confirm(f"End {len(processes)} process(es)?", details):
             return "The user declined. Nothing was ended."
 
-        failures = self.kill_process.kill(processes)
+        kept, failures = self.kill_process.kill(processes)
 
-        return f"{len(processes) - failures} process(es) ended, {failures} could not be ended."
+        return (
+            f"{len(processes) - kept - failures} process(es) ended, {kept} kept because they ran since they were listed, "
+            f"{failures} could not be ended."
+        )
 
     def __megabytes(self, process: RunningProcess) -> int:
         return round(process.memory / self.BYTES_PER_MEGABYTE)
