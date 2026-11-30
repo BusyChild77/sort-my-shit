@@ -78,7 +78,7 @@ from tests.infrastructure.software.stale.AptAutoremoveTest import AptAutoremoveT
 from tests.infrastructure.software.stale.DnfUnneededTest import DnfUnneededTest
 from tests.infrastructure.software.stale.HomebrewAutoremoveTest import HomebrewAutoremoveTest
 from tests.infrastructure.software.stale.PacmanOrphansTest import PacmanOrphansTest
-from tests.infrastructure.software.stale.SnapDisabledRevisionsTest import SnapDisabledRevisionsTest
+from tests.infrastructure.software.stale.SnapUnusedDependenciesTest import SnapUnusedDependenciesTest
 from tests.infrastructure.software.update.AptUpdatesTest import AptUpdatesTest
 from tests.infrastructure.software.update.DnfUpdatesTest import DnfUpdatesTest
 from tests.infrastructure.software.update.FlatpakUpdatesTest import FlatpakUpdatesTest
@@ -172,7 +172,7 @@ test_cases = [
     DnfUnneededTest,
     HomebrewAutoremoveTest,
     PacmanOrphansTest,
-    SnapDisabledRevisionsTest,
+    SnapUnusedDependenciesTest,
     AptUpdatesTest,
     DnfUpdatesTest,
     FlatpakUpdatesTest,

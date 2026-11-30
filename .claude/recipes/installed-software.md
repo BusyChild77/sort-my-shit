@@ -87,10 +87,20 @@ distribution marking its Python as externally managed refuses even those, on the
 
 `ListStaleDependency` and `RemoveStaleDependency`, behind `software/stale/`: what each
 manager itself says nothing needs any more — apt's autoremove read from a simulated run,
-dnf's unneeded packages, pacman's orphans, Homebrew's autoremove dry run, and the disabled
-revisions snapd keeps of every snap. **Listing never changes anything.** Flatpak is left
+dnf's unneeded packages, pacman's orphans, Homebrew's autoremove dry run, and for snap,
+which has no autoremove, the snaps nothing uses. **Listing never changes anything.** Flatpak is left
 out for that reason: the only way it lists unused runtimes is `flatpak uninstall --unused`,
 which offers to remove them and waits for an answer.
+
+**A snap is listed only when it is a dependency, never an application.** The screen is
+read as "safe to remove", so a snap is on it only when it is a dependency — a base, or a snap that shares
+content and has nothing for a person to run, services aside — and no other snap is built
+on it or connected to it. `SnapUnusedDependencies` reads both from snapd's API through
+`snap debug api`, which needs no administrator. The legacy `core` counts as the base of
+every snap naming none, and as in use wherever the snapd snap is not installed, since it
+then carries snapd. The disabled revisions snapd keeps for rolling back are not listed:
+listing them put Slack, Thunderbird and snapd itself on a list of dependencies, and
+snapd prunes them on its own (`refresh.retain`).
 
 Snaps are still not on the unused software list: they record no access time, and a snap
 dated from what it writes would look unused whenever it ran without writing anything.

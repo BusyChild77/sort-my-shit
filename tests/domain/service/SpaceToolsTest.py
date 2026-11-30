@@ -25,7 +25,7 @@ class SpaceToolsTest(TestCase):
         self.original = FileInfo("/home/a/photo.jpg", "photo.jpg", 5 * self.MEGABYTE, b"x")
         self.copy = FileInfo("/home/b/photo.jpg", "photo.jpg", 5 * self.MEGABYTE, b"x")
         self.other_copy = FileInfo("/home/c/photo.jpg", "photo.jpg", 5 * self.MEGABYTE, b"x")
-        self.core20 = StaleDependency("core20", "snap", "revision 1", "1")
+        self.core20 = StaleDependency("core20", "snap", "20240416", "core20")
 
         settings = Mock(SettingsRepositoryInterface)
         settings.fetch_one.side_effect = {"remove_duplicates_folders": ["/home"], "old_file_age_days": 365}.get

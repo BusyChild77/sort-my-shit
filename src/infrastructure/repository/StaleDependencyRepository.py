@@ -7,7 +7,7 @@ from src.infrastructure.software.stale.AptAutoremove import AptAutoremove
 from src.infrastructure.software.stale.DnfUnneeded import DnfUnneeded
 from src.infrastructure.software.stale.HomebrewAutoremove import HomebrewAutoremove
 from src.infrastructure.software.stale.PacmanOrphans import PacmanOrphans
-from src.infrastructure.software.stale.SnapDisabledRevisions import SnapDisabledRevisions
+from src.infrastructure.software.stale.SnapUnusedDependencies import SnapUnusedDependencies
 
 
 class StaleDependencyRepository(StaleDependencyRepositoryInterface):
@@ -24,12 +24,12 @@ class StaleDependencyRepository(StaleDependencyRepositoryInterface):
         dnf_unneeded: DnfUnneeded,
         pacman_orphans: PacmanOrphans,
         homebrew_autoremove: HomebrewAutoremove,
-        snap_disabled_revisions: SnapDisabledRevisions,
+        snap_unused_dependencies: SnapUnusedDependencies,
     ):
         self.event_manager = event_manager
         self.catalogs = {
             catalog.SOURCE: catalog
-            for catalog in (apt_autoremove, dnf_unneeded, pacman_orphans, homebrew_autoremove, snap_disabled_revisions)
+            for catalog in (apt_autoremove, dnf_unneeded, pacman_orphans, homebrew_autoremove, snap_unused_dependencies)
         }
 
     def fetch_all(self) -> list[StaleDependency]:

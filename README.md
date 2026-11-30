@@ -43,7 +43,8 @@ Every push to `main` publishes a build, on the
   Software nothing on the system can date is left out rather than guessed at, and nothing
   is removed that you did not tick.
 - **Remove stale dependencies**: what apt, dnf, pacman and Homebrew say nothing needs any
-  more, and the old revisions snap keeps of every snap.
+  more, and the snap bases and shared libraries no installed snap uses: never a snap
+  application, nor the old revisions snap keeps of one.
 - **Update your software** from apt, snap, Flatpak, dnf, pacman, Homebrew, npm, yarn, pip
   and winget, picking what to update.
 - **Free memory**: list the processes holding memory that have done nothing for an hour or

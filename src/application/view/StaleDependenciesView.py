@@ -41,7 +41,7 @@ class StaleDependenciesView(SMSSelectionView):
             ("Remove selected", self.start_action, "primary"),
         ])
         self.render_notice(UnusedSoftwareView.WARNING)
-        self.render_body("Find the dependencies and old revisions your package managers no longer need.")
+        self.render_body("Find the dependencies nothing installed needs any more.")
         self.render_status()
 
     def find(self) -> list[StaleDependency]:
