@@ -70,7 +70,7 @@ class SMSEntryTest(TestCase):
 
     def test_given_a_field_inside_a_destroyed_widget_when_it_goes_with_it_then_its_variable_is_freed_too(self):
         """The folder fields go that way, every time a screen is shown again."""
-        container = Frame(self.root)
+        container = Frame(self.__window())
         container.field = self.__field(container=container, value="/home", on_change=lambda text: None)
         variable = ref(container.field.variable)
 
@@ -79,7 +79,12 @@ class SMSEntryTest(TestCase):
         self.assertIsNone(variable())
 
     def __field(self, container=None, **options) -> SMSEntry:
+        return SMSEntry(container or self.__window(), Theme(), **options)
+
+    def __window(self) -> Tk:
+        """Skips before anything is built on the window: a widget handed no window makes
+        Tk open a default one, which raises where there is no display."""
         if self.root is None:
             self.skipTest("no display to open a window on")
 
-        return SMSEntry(container or self.root, Theme(), **options)
+        return self.root
