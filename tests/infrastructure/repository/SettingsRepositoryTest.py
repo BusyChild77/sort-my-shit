@@ -50,6 +50,22 @@ class SettingsRepositoryTest(TestCase):
 
         self.assertTrue(self.settings_repository.fetch_one("check_for_updates_on_startup"))
 
+    def test_given_settings_from_before_the_rating_prompt_when_fetching_settings_then_it_asks_after_a_drawn_countdown(self):
+        self.__given_settings({"destination_folder": "/destination"})
+
+        self.assertTrue(self.settings_repository.fetch_one("ask_for_rating"))
+        self.assertIsNone(self.settings_repository.fetch_one("launches_until_rating_prompt"))
+
+    def test_given_the_user_opted_out_of_the_rating_prompt_when_the_app_starts_again_then_it_stays_out(self):
+        """The opt out is read back from the file by the next run, not from what this
+        one holds in memory."""
+        self.__given_settings({"destination_folder": "/destination"})
+
+        self.settings_repository.save_one("ask_for_rating", False)
+
+        self.assertFalse(SettingsRepository(RunDirectory.at(self.run_dir)).fetch_one("ask_for_rating"))
+        self.assertFalse(self.__written_settings()["ask_for_rating"])
+
     def test_given_settings_from_a_version_without_multiple_sources_when_fetching_settings_then_the_folder_is_migrated(self):
         self.__given_settings({"folder_to_process": "/downloads"})
 

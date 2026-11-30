@@ -269,6 +269,22 @@ Nothing is replaced without an `SMSMessageDialog` answer first, in the theme rea
 `announce` callback to get the outcome as a line of text; the startup check passes none,
 so it stays silent unless there is something to install.
 
+## Asking for a rating (`service/RatingPrompt.py`)
+
+`SMSRenderer` calls `check_on_startup` after the update check, on every launch;
+`ScheduleRating` decides whether this one asks, see
+[domain-layer.md](domain-layer.md). The question waits `STARTUP_DELAY_IN_MS`, so it is
+never the first thing a launch shows, then until the window is on screen, no action is
+running and no other dialog holds the grab — every `SMSDialog` takes one, so it never
+stacks over the update prompt or a confirmation, and never interrupts a sort.
+
+`SMSRatingDialog` answers `RATE`, `LATER` or `NEVER`. Its *Don't ask me again* box is
+honoured however the dialog is left, Escape and the close button included. **Clicking
+*Rate on SourceForge* ends the questions for good**, whether a browser opened or not: a
+user asked again after saying yes has nothing left to do. A browser that would not open
+puts the link on the clipboard, as the Settings screen does. `RatingPrompt.PROJECT` is the project the release workflow
+mirrors to, held together by `RatingPromptTest`.
+
 ## Desktop identity (`service/DesktopIdentity.py`)
 
 Builds the root window, because the class name the desktop matches the launcher on can

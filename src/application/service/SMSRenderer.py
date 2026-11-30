@@ -6,6 +6,7 @@ from src.application.component.SMSSidebar import SMSSidebar
 from src.application.service.FontProvider import FontProvider
 from src.application.service.IconProvider import IconProvider
 from src.application.service.MainThread import MainThread
+from src.application.service.RatingPrompt import RatingPrompt
 from src.application.service.Shortcut import Shortcut
 from src.application.service.TaglineProvider import TaglineProvider
 from src.application.service.TaskRunner import TaskRunner
@@ -66,6 +67,7 @@ class SMSRenderer:
         font_provider: FontProvider,
         tagline_provider: TaglineProvider,
         update_prompt: UpdatePrompt,
+        rating_prompt: RatingPrompt,
     ):
         self.theme_provider = theme_provider
         self.event_manager = event_manager
@@ -75,6 +77,7 @@ class SMSRenderer:
         self.font_provider = font_provider
         self.tagline_provider = tagline_provider
         self.update_prompt = update_prompt
+        self.rating_prompt = rating_prompt
         self.current_view_name = "sort_files"
         self.closing = False
 
@@ -83,8 +86,8 @@ class SMSRenderer:
         .claude/recipes/fonts.md:12, and the icon is applied to the dialogs as well, see
         .claude/recipes/application-layer.md:219. The update check comes last, so its
         prompt has a window to sit over rather than appearing on its own while the
-        interface is still being built. The main thread is attached first: every view
-        hands its events back through it."""
+        interface is still being built, and the request for a rating after it. The main
+        thread is attached first: every view hands its events back through it."""
         self.root = root
         self.view_manager = view_manager
 
@@ -109,6 +112,7 @@ class SMSRenderer:
         self.__render_chrome()
 
         self.update_prompt.check_on_startup(root)
+        self.rating_prompt.check_on_startup(root)
 
     def reload(self):
         """Rebuild every widget against the current theme, once the click that

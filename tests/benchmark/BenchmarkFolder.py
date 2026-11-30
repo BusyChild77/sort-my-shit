@@ -68,6 +68,7 @@ class BenchmarkFolder:
             "preview_before_sorting": False,
             "delete_empty_source_folders": False,
             "check_for_updates_on_startup": False,
+            "ask_for_rating": False,
             "old_file_age_days": self.OLD_DAYS // 2,
             "log_output_in_file": True,
         }, indent=4))

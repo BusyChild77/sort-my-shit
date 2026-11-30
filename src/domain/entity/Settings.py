@@ -60,6 +60,8 @@ class Settings:
         "log_output_in_file": True,
         "log_max_size_mb": 2,
         "check_for_updates_on_startup": True,
+        "ask_for_rating": True,
+        "launches_until_rating_prompt": None,
         "ask_before_removing_duplicates": True,
         "ask_before_removing_empty_folders": True,
         "binary_comparison_large_files_threshold": 5000000,

@@ -3,6 +3,7 @@ from src.application.service.EventManager import EventManager
 from src.application.service.FontProvider import FontProvider
 from src.application.service.IconProvider import IconProvider
 from src.application.service.MainThread import MainThread
+from src.application.service.RatingPrompt import RatingPrompt
 from src.application.service.SMSRenderer import SMSRenderer
 from src.application.service.TaglineProvider import TaglineProvider
 from src.application.service.TaskRunner import TaskRunner
@@ -38,6 +39,7 @@ from src.domain.service.list.ListOldFiles import ListOldFiles
 from src.domain.service.list.ListSoftwareUpdate import ListSoftwareUpdate
 from src.domain.service.list.ListStaleDependency import ListStaleDependency
 from src.domain.service.list.ListUnusedSoftware import ListUnusedSoftware
+from src.domain.service.rate.ScheduleRating import ScheduleRating
 from src.domain.service.remove.RemoveDuplicate import RemoveDuplicate
 from src.domain.service.remove.RemoveEmptyFile import RemoveEmptyFile
 from src.domain.service.remove.RemoveEmptyFolder import RemoveEmptyFolder
@@ -136,6 +138,8 @@ class SortMyShit:
         CheckForUpdate,
         ApplyUpdate,
         UpdatePrompt,
+        ScheduleRating,
+        RatingPrompt,
         WorkerConfirmation,
         SMSRenderer,
     ]

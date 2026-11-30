@@ -19,6 +19,11 @@ beside the Claude request it finishes.
 shown masked. An empty one leaves the SDK to find its own credentials, see
 [assistant.md](assistant.md).
 
+`ask_for_rating` and `launches_until_rating_prompt` are not on the Settings screen: the
+first is unticked from the rating prompt itself, and the second is the countdown to the
+next prompt, see [domain-layer.md](domain-layer.md). The benchmark's settings turn the
+prompt off, as they do the update check: a dialog waits for a click that never comes.
+
 A number typed on the Settings screen is saved as an `int`, and a value under the field's
 minimum goes back to the saved one; whatever reads it still checks it, since a hand edited
 file can hold anything.

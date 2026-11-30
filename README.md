@@ -150,6 +150,13 @@ Gatekeeper's back is quarantined and refuses to open.
 
 Running from the sources there is nothing to replace, so the check reports that and stops.
 
+## Ratings
+
+Every few launches, at a random interval, the app asks whether you would rate it on
+SourceForge. Tick *Don't ask me again* and it never will: the choice is kept in
+`settings.json` as `ask_for_rating`. Clicking *Rate on SourceForge* stops the question
+for good too.
+
 ## VSCode support
 
 Comes pre-configured to run in debugging mode with VSCode

@@ -24,7 +24,7 @@ anything else in the project.
 - `task/` — the `CancellationInterface` a long run is stopped through.
 - `repository/` — the interfaces the infrastructure layer implements.
 - `service/` — one folder per verb: `assist/`, `batch/`, `compare/`, `folder/`, `kill/`,
-  `list/`, `remove/`, `sort/`, `update/`. `batch/RunPerSource` is what removing software,
+  `list/`, `rate/`, `remove/`, `sort/`, `update/`. `batch/RunPerSource` is what removing software,
   removing stale dependencies and updating share, see
   [installed-software.md](installed-software.md).
 
@@ -67,6 +67,19 @@ network that they are up to date.
 
 `Version` compares as numbers, never as strings, so `1.0.10` beats `1.0.9`, and anything
 unreadable parses to `0.0.0` — a malformed tag is never newer than what is running.
+
+## Asking for a rating
+
+`ScheduleRating` decides which launch asks for a rating on SourceForge, and
+`RatingPrompt` in the application layer asks. `launches_until_rating_prompt` is a
+countdown drawn at random between `MINIMUM_LAUNCHES` and `MAXIMUM_LAUNCHES`, so the
+question comes back at an interval nobody can predict and never on the first runs;
+`count_launch()` takes one off per launch and answers whether this one asks. **The
+countdown stays at zero until the question has actually been put**: a launch closed before
+the prompt could show keeps it for the next one, and only `asked()` draws again. A
+countdown that is not a count — `null` on a first run, or whatever a hand edited file
+holds — is drawn again rather than read as due. `ask_for_rating` off means never, and
+nothing is counted.
 
 ## Folders that may not be there
 

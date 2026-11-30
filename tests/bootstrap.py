@@ -14,6 +14,7 @@ from tests.application.service.IconProviderTest import IconProviderTest
 from tests.application.service.MainThreadTest import MainThreadTest
 from tests.application.service.OtherProjectTest import OtherProjectTest
 from tests.application.service.PaginationTest import PaginationTest
+from tests.application.service.RatingPromptTest import RatingPromptTest
 from tests.application.service.ShortcutTest import ShortcutTest
 from tests.application.service.TaglineProviderTest import TaglineProviderTest
 from tests.application.service.TaskRunnerTest import TaskRunnerTest
@@ -45,6 +46,7 @@ from tests.domain.service.RemoveStaleDependencyTest import RemoveStaleDependency
 from tests.domain.service.ResolveCategoryTest import ResolveCategoryTest
 from tests.domain.service.ResolvePictureSizeTest import ResolvePictureSizeTest
 from tests.domain.service.RunPerSourceTest import RunPerSourceTest
+from tests.domain.service.ScheduleRatingTest import ScheduleRatingTest
 from tests.domain.service.SortFileTest import SortFileTest
 from tests.domain.service.SpaceToolsTest import SpaceToolsTest
 from tests.domain.service.ToolArgumentsTest import ToolArgumentsTest
@@ -103,6 +105,7 @@ test_cases = [
     MainThreadTest,
     OtherProjectTest,
     PaginationTest,
+    RatingPromptTest,
     ShortcutTest,
     TaglineProviderTest,
     TaskRunnerTest,
@@ -134,6 +137,7 @@ test_cases = [
     ResolveCategoryTest,
     ResolvePictureSizeTest,
     RunPerSourceTest,
+    ScheduleRatingTest,
     SortFileTest,
     SpaceToolsTest,
     ToolArgumentsTest,

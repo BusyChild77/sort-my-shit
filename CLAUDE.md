@@ -32,7 +32,7 @@ src/domain/          pure business logic, no tkinter, no os/shutil, no I/O
   event/             EventManagerInterface
   task/              CancellationInterface
   repository/        interfaces the outer layers implement
-  service/           the actual behaviour (assist/, batch/, compare/, folder/, kill/, list/, remove/, sort/, update/)
+  service/           the actual behaviour (assist/, batch/, compare/, folder/, kill/, list/, rate/, remove/, sort/, update/)
 src/infrastructure/  the outside world: disk access, JSON settings, log file, package managers, processes, Claude
   repository/        implementations of the domain repository interfaces
   logger/            LogFileLogger
@@ -44,7 +44,7 @@ src/application/     everything tkinter
   component/         reusable widgets, all prefixed SMS
   view/              one screen each, subclasses of SMSView, most through SMSAnalysisView or SMSSelectionView
   service/           EventManager, EventBridge, MainThread, TaskRunner, ThemeProvider, IconProvider, AssetPath, Typography, Pagination, Shortcut,
-                     SMSRenderer, UpdatePrompt, WorkerConfirmation, Elapsed, ByteSize
+                     SMSRenderer, UpdatePrompt, RatingPrompt, WorkerConfirmation, Elapsed, ByteSize
 src/manager/         ViewManager
 tests/               mirrors src/, one <ClassName>Test.py per class; benchmark/ times the interface under load
 .claude/recipes/     the detail behind each area, read on demand — see below
