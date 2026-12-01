@@ -1,3 +1,6 @@
+import os
+import sys
+
 from pathlib import Path
 from shutil import rmtree
 from unittest import TestCase
@@ -8,6 +11,8 @@ from src.infrastructure.software.CommandRunner import CommandRunner
 
 
 class CommandRunnerTest(TestCase):
+    BUNDLED = "/tmp/_MEIbundled"
+
     def setUp(self):
         self.root_folder = Path(__file__).resolve().parent / "CommandRunnerTest"
         rmtree(self.root_folder, ignore_errors=True)
@@ -53,6 +58,29 @@ class CommandRunnerTest(TestCase):
 
         self.assertEqual(popen.call_args.args[0], ["dpkg", "--remove", "gimp"])
 
+    def test_given_a_packaged_build_when_reading_then_the_program_gets_the_library_path_the_app_was_started_with(self):
+        """The bundled libraries are the app's: flatpak loaded the AppImage's OpenSSL and
+        died before printing a line."""
+        self.__running(frozen=True, library_path=self.BUNDLED, original_library_path="/opt/someone/lib")
+
+        answer = self.command_runner.read(["sh", "-c", "echo $LD_LIBRARY_PATH"])
+
+        self.assertEqual(answer.stdout.strip(), "/opt/someone/lib")
+
+    def test_given_a_packaged_build_started_without_a_library_path_when_executing_then_the_program_gets_none(self):
+        self.__running(frozen=True, library_path=self.BUNDLED)
+
+        self.command_runner.execute(["sh", "-c", 'echo "${LD_LIBRARY_PATH-unset}"'])
+
+        self.assertEqual(self.event_manager.trigger.call_args_list[1].args[1], "unset")
+
+    def test_given_a_run_from_the_sources_when_reading_then_the_users_own_library_path_is_kept(self):
+        self.__running(frozen=False, library_path="/opt/someone/lib")
+
+        answer = self.command_runner.read(["sh", "-c", "echo $LD_LIBRARY_PATH"])
+
+        self.assertEqual(answer.stdout.strip(), "/opt/someone/lib")
+
     def test_given_a_program_off_the_path_when_locating_it_then_the_folders_given_are_looked_in(self):
         """An application started from the desktop does not get the PATH a terminal sets up."""
         patch("src.infrastructure.software.CommandRunner.which", return_value=None).start()
@@ -67,3 +95,16 @@ class CommandRunnerTest(TestCase):
 
         with self.assertRaises(FileNotFoundError):
             self.command_runner.require("brew", ("/nowhere",))
+
+    def __running(self, frozen: bool, library_path: str, original_library_path: str | None = None):
+        """As a PyInstaller build is started: frozen, with LD_LIBRARY_PATH pointing at
+        what it bundles, and the path it was started with kept beside it, if any."""
+        for patcher in (patch.object(sys, "frozen", frozen, create=True), patch.dict(os.environ)):
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+        os.environ[CommandRunner.LIBRARY_PATH] = library_path
+        os.environ.pop(CommandRunner.ORIGINAL_LIBRARY_PATH, None)
+
+        if original_library_path is not None:
+            os.environ[CommandRunner.ORIGINAL_LIBRARY_PATH] = original_library_path

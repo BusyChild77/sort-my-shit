@@ -29,6 +29,16 @@ class FlatpakUpdatesTest(TestCase):
             ],
         )
 
+    def test_given_a_flatpak_that_fails_when_listing_then_the_failure_is_raised_rather_than_read_as_nothing_to_update(self):
+        """What the AppImage did: flatpak loaded the bundled OpenSSL, died before printing
+        a line, and the screen said there was nothing to update."""
+        self.command_runner.read.side_effect = lambda command: CompletedProcess(
+            command, 1, stdout="", stderr="flatpak: libssl.so.3: version `OPENSSL_3.2.0' not found\n"
+        )
+
+        with self.assertRaisesRegex(ValueError, "OPENSSL_3.2.0"):
+            self.catalog.fetch_all()
+
     def test_given_updates_to_install_when_updating_then_flatpak_updates_them_without_asking(self):
         self.catalog.update([SoftwareUpdate("org.gimp.GIMP", "Flatpak", None, "2", "org.gimp.GIMP//stable")])
 

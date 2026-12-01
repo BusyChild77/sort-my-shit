@@ -66,6 +66,15 @@ output to the console and, when it needs root, asks for it with `pkexec`, the gr
 prompt Linux desktops ship. Programs are looked for on the PATH, and Homebrew in its own
 `bin` folders too: an app started from the desktop does not get a terminal's PATH.
 
+**A program is given the system's libraries, never the app's.** A PyInstaller build
+points `LD_LIBRARY_PATH` at what it bundles, and every program it starts would inherit
+that: in the AppImage, flatpak loaded the bundled OpenSSL 3.0 under a system libcurl
+needing 3.2, died before printing a line, and the screen said there was nothing to
+update. `CommandRunner` hands back the path the app was started with, kept in
+`LD_LIBRARY_PATH_ORIG`, or none, so nothing may start a program around it — rpm used to.
+A run from the sources keeps the user's own. Flatpak's update listing also raises when
+its command fails, rather than reading as empty: empty means up to date.
+
 **Removing software refuses rather than cascades.** The user ticked what goes, and nothing
 else may go with it: `dpkg --remove` rather than `apt-get --yes`, `rpm --erase` rather than
 `dnf`, `pacman --remove` without `--cascade`, `brew uninstall`, all of which refuse to

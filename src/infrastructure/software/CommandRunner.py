@@ -1,4 +1,5 @@
 import os
+import sys
 from shutil import which
 from subprocess import DEVNULL, PIPE, STDOUT, CompletedProcess, Popen, run
 
@@ -13,11 +14,17 @@ class CommandRunner:
     around its versions. What changes the system runs in the user's own language, with
     its output going to the console line by line, and asks for an administrator through
     pkexec when it has to -- the graphical password prompt Linux desktops ship.
+
+    Either way the program loads the system's libraries, never the app's own: a
+    PyInstaller build points LD_LIBRARY_PATH at the ones it bundles, and keeps the path
+    it was started with in LD_LIBRARY_PATH_ORIG, when there was one.
     """
 
     READ_TIMEOUT = 300
     ENGLISH = {"LC_ALL": "C", "LANG": "C"}
     ELEVATOR = "pkexec"
+    LIBRARY_PATH = "LD_LIBRARY_PATH"
+    ORIGINAL_LIBRARY_PATH = "LD_LIBRARY_PATH_ORIG"
 
     def __init__(self, event_manager: EventManagerInterface):
         self.event_manager = event_manager
@@ -51,7 +58,7 @@ class CommandRunner:
             errors="replace",
             timeout=self.READ_TIMEOUT,
             cwd=cwd,
-            env={**os.environ, **self.ENGLISH},
+            env={**self.__system_environment(), **self.ENGLISH},
         )
 
     def execute(self, command: list[str] | str, as_administrator: bool = False) -> bool:
@@ -64,7 +71,9 @@ class CommandRunner:
         self.event_manager.trigger("output", "$ " + (command if isinstance(command, str) else " ".join(command)))
 
         try:
-            with Popen(command, stdout=PIPE, stderr=STDOUT, stdin=DEVNULL, text=True, errors="replace") as process:
+            with Popen(
+                command, stdout=PIPE, stderr=STDOUT, stdin=DEVNULL, text=True, errors="replace", env=self.__system_environment()
+            ) as process:
                 for line in process.stdout or ():
                     self.event_manager.trigger("output", line.rstrip())
 
@@ -72,6 +81,25 @@ class CommandRunner:
         except OSError as failure:
             self.event_manager.trigger("output", f"Could not run {command}: {failure}")
             return False
+
+    def __system_environment(self) -> dict:
+        """The environment the program would have had outside the app. Left with the
+        bundled libraries, flatpak loaded the AppImage's OpenSSL 3.0 under a libcurl that
+        needs 3.2, and died before printing a line, which read as nothing to update. Run
+        from the sources, LD_LIBRARY_PATH is the user's own and is left alone."""
+        environment = dict(os.environ)
+
+        if not getattr(sys, "frozen", False):
+            return environment
+
+        original = environment.get(self.ORIGINAL_LIBRARY_PATH)
+
+        if original is None:
+            environment.pop(self.LIBRARY_PATH, None)
+        else:
+            environment[self.LIBRARY_PATH] = original
+
+        return environment
 
     def __as_administrator(self, command: list[str] | str) -> list[str] | str:
         """Already root, or a system without pkexec: the command runs as it is, and

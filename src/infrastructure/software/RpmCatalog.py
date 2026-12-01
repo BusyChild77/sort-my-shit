@@ -1,5 +1,4 @@
 from shutil import which
-from subprocess import run
 
 from src.domain.entity.InstalledSoftware import InstalledSoftware
 from src.infrastructure.software.CommandRunner import CommandRunner
@@ -11,11 +10,12 @@ class RpmCatalog(SoftwareCatalogInterface):
     """Fedora, openSUSE and the other rpm based distributions. The database is not a
     format to read by hand, so rpm is asked for every package and its files at once:
     one call rather than one per package. rpm keeps no record of why a package is there,
-    so everything it lists is a package."""
+    so everything it lists is a package. It is asked through CommandRunner like every
+    other manager: rpm, like flatpak, may load a library the AppImage bundles an older
+    copy of, and only CommandRunner hands it the system's."""
 
     SOURCE = "rpm"
     QUERY = ["rpm", "--query", "--all", "--queryformat", "[%{NAME}\t%{FILENAMES}\n]"]
-    TIMEOUT = 300
 
     def __init__(self, last_access: LastAccess, command_runner: CommandRunner):
         self.last_access = last_access
@@ -26,7 +26,7 @@ class RpmCatalog(SoftwareCatalogInterface):
         return which("rpm") is not None
 
     def fetch_all(self) -> list[InstalledSoftware]:
-        answer = run(self.QUERY, capture_output=True, text=True, timeout=self.TIMEOUT)
+        answer = self.command_runner.read(self.QUERY)
         self.files = {}
 
         for line in answer.stdout.splitlines():

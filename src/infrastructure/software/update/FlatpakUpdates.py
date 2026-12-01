@@ -5,7 +5,11 @@ from src.infrastructure.software.update.UpdateCatalogInterface import UpdateCata
 
 class FlatpakUpdates(UpdateCatalogInterface):
     """Applications and runtimes alike. flatpak separates its columns with tabs when it
-    is not writing to a terminal, and an id is only unique together with its branch."""
+    is not writing to a terminal, and an id is only unique together with its branch.
+
+    A flatpak that fails prints nothing on stdout, which reads exactly like nothing to
+    update, so its failure is raised instead, for the repository to report: a remote
+    that cannot be reached, or a flatpak that could not even start."""
 
     SOURCE = "Flatpak"
     LIST_UPDATES = ["flatpak", "remote-ls", "--updates", "--columns=application,branch,version"]
@@ -37,9 +41,14 @@ class FlatpakUpdates(UpdateCatalogInterface):
         )
 
     def __rows(self, command: list[str]) -> list[tuple[str, str, str]]:
+        answer = self.command_runner.read(command)
+
+        if answer.returncode != 0:
+            raise ValueError(answer.stderr.strip() or f"{' '.join(command)} failed")
+
         rows = []
 
-        for line in self.command_runner.read(command).stdout.splitlines():
+        for line in answer.stdout.splitlines():
             columns = line.split("\t")
 
             if len(columns) >= 2 and columns[0]:

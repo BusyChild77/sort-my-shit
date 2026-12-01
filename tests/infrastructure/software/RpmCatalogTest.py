@@ -1,6 +1,6 @@
 from subprocess import CompletedProcess
 from unittest import TestCase
-from unittest.mock import Mock, patch
+from unittest.mock import Mock
 
 from src.domain.entity.InstalledSoftware import InstalledSoftware
 from src.infrastructure.software.CommandRunner import CommandRunner
@@ -25,13 +25,13 @@ class RpmCatalogTest(TestCase):
         )
 
     def test_given_a_listed_package_when_dating_it_then_its_files_are_read_without_asking_rpm_again(self):
-        run = self.__given_rpm_answers("gimp\t/usr/bin/gimp\ngimp\t/usr/lib64/libgimp.so.2\n")
+        self.__given_rpm_answers("gimp\t/usr/bin/gimp\ngimp\t/usr/lib64/libgimp.so.2\n")
         self.last_access.latest.return_value = 1000
         gimp = self.catalog.fetch_all()[0]
 
         self.assertEqual(self.catalog.fetch_last_used(gimp), 1000)
         self.last_access.latest.assert_called_once_with(["/usr/bin/gimp", "/usr/lib64/libgimp.so.2"])
-        run.assert_called_once()
+        self.command_runner.read.assert_called_once_with(RpmCatalog.QUERY)
 
     def test_given_packages_to_remove_when_removing_then_rpm_erases_them_as_administrator(self):
         """dnf and zypper remove the dependants along with a package; rpm refuses to."""
@@ -41,10 +41,7 @@ class RpmCatalogTest(TestCase):
         self.assertFalse(self.catalog.remove([gimp]))
         self.command_runner.execute.assert_called_once_with(["rpm", "--erase", "gimp"], as_administrator=True)
 
-    def __given_rpm_answers(self, stdout: str) -> Mock:
-        run = patch(
-            "src.infrastructure.software.RpmCatalog.run",
-            return_value=CompletedProcess(RpmCatalog.QUERY, 0, stdout=stdout, stderr=""),
-        ).start()
-        self.addCleanup(patch.stopall)
-        return run
+    def __given_rpm_answers(self, stdout: str):
+        """Through CommandRunner, which hands rpm the system's libraries rather than the
+        AppImage's."""
+        self.command_runner.read.return_value = CompletedProcess(RpmCatalog.QUERY, 0, stdout=stdout, stderr="")
